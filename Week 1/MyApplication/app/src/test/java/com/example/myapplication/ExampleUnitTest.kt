@@ -5,13 +5,13 @@ import org.junit.Test
 import org.junit.Assert.*
 
 /**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
+ * Bài kiểm thử đơn vị cục bộ mẫu (Local Unit Test) cho Tuần 1.
+ * Chạy trên máy tính (JVM) của lập trình viên mà không cần thiết bị Android.
  */
 class ExampleUnitTest {
     @Test
     fun addition_isCorrect() {
+        // Kiểm tra phép cộng cơ bản
         assertEquals(4, 2 + 2)
     }
 }

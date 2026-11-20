@@ -6,6 +6,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
+/**
+ * Cấu hình Color Scheme cho chế độ Tối (Dark Theme).
+ * Tối ưu hiển thị cho màn hình OLED với màu đen tuyền và độ tương phản cao.
+ */
 private val DarkColorScheme = darkColorScheme(
     primary = BrandPrimaryDark,
     onPrimary = BrandOnPrimaryDark,
@@ -25,6 +29,10 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = BrandSurfaceVariantDark
 )
 
+/**
+ * Cấu hình Color Scheme cho chế độ Sáng (Light Theme).
+ * Màu sắc thanh lịch, tinh tế với nền trắng ngà và chữ đen than.
+ */
 private val LightColorScheme = lightColorScheme(
     primary = BrandPrimaryLight,
     onPrimary = BrandOnPrimaryLight,
@@ -44,6 +52,10 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = BrandSurfaceVariantLight
 )
 
+/**
+ * Theme tổng thể của ứng dụng dựa trên Material 3 Design.
+ * Tự động chuyển đổi toàn bộ bảng màu, kiểu chữ theo trạng thái [darkTheme].
+ */
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

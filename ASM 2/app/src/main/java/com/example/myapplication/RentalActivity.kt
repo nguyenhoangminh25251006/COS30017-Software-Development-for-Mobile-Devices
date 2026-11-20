@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
@@ -77,11 +78,16 @@ import com.example.myapplication.ui.theme.MyApplicationTheme
 import kotlin.math.roundToInt
 
 /**
- * Activity 2: Rental Details & Booking Confirmation.
- * Receives selected car as Parcelable via explicit Intent.
- * Features native Slider, dynamic cost calculation, strict credit rule validation,
- * bilingual localization, adaptive portrait/landscape orientation layouts,
- * and seamless return of booking result via Activity Result API.
+ * Màn hình 2 (Activity 2): Chi Tiết Thuê Xe và Xác Nhận Đặt Chỗ (Rental Details & Booking Confirmation).
+ * Chức năng và đặc điểm kỹ thuật:
+ * - Nhận đối tượng xe đã chọn qua Explicit Intent dưới dạng Parcelable.
+ * - Nhận số dư tài khoản người dùng, chế độ Dark/Light mode và mã ngôn ngữ hiện tại.
+ * - Sử dụng widget thanh kéo Slider gốc để chọn thời gian thuê từ 1 đến 7 ngày.
+ * - Tự động tính toán tổng chi phí thuê tương ứng theo thời gian thực (Dynamic Cost Calculation).
+ * - Kiểm tra nghiêm ngặt các quy tắc tín dụng (tối đa 400 credits/lần và không vượt quá số dư ví).
+ * - Lưu giữ trạng thái người dùng nhập (số ngày, lỗi) khi xoay màn hình nhờ rememberSaveable.
+ * - Bố cục thích ứng 2 cột (Dual-Pane) ở chế độ xoay ngang (Landscape).
+ * - Trả kết quả đặt xe về MainActivity thông qua Activity Result API (setResult RESULT_OK / RESULT_CANCELED).
  */
 class RentalActivity : ComponentActivity() {
 
@@ -89,6 +95,7 @@ class RentalActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // 1. Nhận đối tượng Car từ Intent (xử lý tương thích theo phiên bản Android)
         val car = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(EXTRA_CAR, Car::class.java)
         } else {
@@ -96,10 +103,12 @@ class RentalActivity : ComponentActivity() {
             intent.getParcelableExtra(EXTRA_CAR)
         }
 
+        // 2. Nhận số dư ví, trạng thái Dark mode và ngôn ngữ được truyền sang
         val creditBalance = intent.getIntExtra(EXTRA_CREDIT_BALANCE, CarRentalDomain.INITIAL_CREDIT_BALANCE)
         val isDarkMode = intent.getBooleanExtra(EXTRA_IS_DARK_MODE, false)
         val appLanguage = intent.getStringExtra(EXTRA_LANGUAGE) ?: "en"
 
+        // Nếu không có dữ liệu xe thì hủy và đóng Activity ngay lập tức
         if (car == null) {
             setResult(RESULT_CANCELED)
             finish()
@@ -107,6 +116,7 @@ class RentalActivity : ComponentActivity() {
         }
 
         setContent {
+            // Đảm bảo ngôn ngữ và Theme đồng bộ với màn hình trước đó
             AppLocaleProvider(language = appLanguage) {
                 MyApplicationTheme(darkTheme = isDarkMode) {
                     Surface(
@@ -117,15 +127,17 @@ class RentalActivity : ComponentActivity() {
                             car = car,
                             creditBalance = creditBalance,
                             onSaveBooking = { days, totalCost ->
+                                // Đóng gói kết quả đặt xe thành công gửi về MainActivity
                                 val resultIntent = Intent().apply {
                                     putExtra(EXTRA_BOOKED_CAR_ID, car.id)
                                     putExtra(EXTRA_RENTAL_DAYS, days)
                                     putExtra(EXTRA_TOTAL_COST, totalCost)
                                 }
                                 setResult(RESULT_OK, resultIntent)
-                                finish()
+                                finish() // Đóng Activity và quay về màn hình chính
                             },
                             onCancel = {
+                                // Người dùng hủy đặt xe -> Trả về mã RESULT_CANCELED
                                 setResult(RESULT_CANCELED)
                                 finish()
                             }
@@ -136,6 +148,7 @@ class RentalActivity : ComponentActivity() {
         }
     }
 
+    // Các hằng số định danh cho Extra dữ liệu gửi/nhận qua Intent
     companion object {
         const val EXTRA_CAR = "extra_car"
         const val EXTRA_CREDIT_BALANCE = "extra_credit_balance"
@@ -147,6 +160,10 @@ class RentalActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Toàn bộ giao diện màn hình Chi Tiết Đặt Xe (RentalScreen).
+ */
+@SuppressLint("LocalContextGetResourceValueCall")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RentalScreen(
@@ -155,50 +172,65 @@ fun RentalScreen(
     onSaveBooking: (rentalDays: Int, totalCost: Int) -> Unit,
     onCancel: () -> Unit
 ) {
-    // Intercept system Back button / gesture to guarantee cancellation
+    // Chặn sự kiện bấm nút Back hệ thống (hoặc cử chỉ vuốt về) để xử lý việc hủy bỏ an toàn
     BackHandler(onBack = onCancel)
 
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
+    // Kiểm tra xem thiết bị đang ở chế độ xoay ngang hay dọc
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    // Use rememberSaveable to persist user input across screen rotation / configuration change
+    // Dùng rememberSaveable để lưu giữ số ngày thuê và thông điệp lỗi khi xoay màn hình
     var rentalDays by rememberSaveable { mutableIntStateOf(CarRentalDomain.MIN_RENTAL_DAYS) }
+    // Tự động tính toán lại chi phí ngay khi số ngày thuê thay đổi
     val totalCost = CarRentalDomain.calculateTotalCost(car.dailyCost, rentalDays)
 
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // Hàm xử lý kiểm tra nghiệp vụ khi người dùng nhấn nút "Confirm Booking"
     val handleConfirmBooking: () -> Unit = {
         when (val validation = CarRentalDomain.validateRental(car, rentalDays, creditBalance)) {
             is ValidationResult.Success -> {
+                // Kiểm tra thành công -> Xóa thông báo lỗi và gửi kết quả về
                 errorMessage = null
                 onSaveBooking(rentalDays, totalCost)
             }
             is ValidationResult.Error -> {
-                errorMessage = context.getString(
-                    validation.messageResId,
-                    *validation.formatArgs.toTypedArray()
-                )
+                // Kiểm tra thất bại -> Lấy câu thông báo lỗi bản địa hóa tương ứng từ strings.xml
+                errorMessage = if (validation.messageResId != 0) {
+                    if (validation.formatArgs.isNotEmpty()) {
+                        context.getString(
+                            validation.messageResId,
+                            *validation.formatArgs.toTypedArray()
+                        )
+                    } else {
+                        context.getString(validation.messageResId)
+                    }
+                } else {
+                    validation.message
+                }
             }
         }
     }
 
-    // Slider, cost breakdown, error banner and buttons are shared by both orientations
+    // Các thành phần điều khiển đặt xe (Thanh kéo ngày, bảng giá, thông báo lỗi, nút bấm)
     val bookingControls: @Composable () -> Unit = {
         DurationPricingCard(
             rentalDays = rentalDays,
             onDaysChange = {
                 rentalDays = it
-                errorMessage = null
+                errorMessage = null // Xóa lỗi cũ khi người dùng kéo thay đổi ngày
             },
             creditBalance = creditBalance,
             totalCost = totalCost
         )
 
+        // Banner thông báo lỗi màu đỏ (chỉ hiển thị khi có lỗi phát sinh)
         errorMessage?.let { error ->
             ValidationErrorBanner(error = error)
         }
 
+        // Cặp nút hành động Hủy và Xác nhận
         RentalActionButtons(
             onCancel = onCancel,
             onConfirm = handleConfirmBooking
@@ -220,6 +252,7 @@ fun RentalScreen(
                     )
                 },
                 navigationIcon = {
+                    // Nút mũi tên quay về (Back Button)
                     IconButton(onClick = onCancel) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -236,7 +269,7 @@ fun RentalScreen(
         }
     ) { innerPadding ->
         if (isLandscape) {
-            // Adaptive 2-Column Dual-Pane Layout for Landscape Orientation
+            // --- BỐ CỤC MÀN HÌNH NGANG: Chia 2 cột (Dual-Pane Layout) ---
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -244,7 +277,7 @@ fun RentalScreen(
                     .padding(horizontal = 20.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp)
             ) {
-                // Left Column: Selected Vehicle Summary
+                // Cột trái: Tóm tắt thông tin chiếc xe đã chọn
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -254,7 +287,7 @@ fun RentalScreen(
                     VehicleSummaryCard(car = car, imageHeight = 140.dp)
                 }
 
-                // Right Column: Rental Duration Slider, Cost Breakdown, Error, & Buttons
+                // Cột phải: Thanh kéo Slider chọn ngày, bảng tính giá, lỗi và các nút hành động
                 Column(
                     modifier = Modifier
                         .weight(1.15f)
@@ -267,7 +300,7 @@ fun RentalScreen(
                 }
             }
         } else {
-            // Portrait Layout: Single Column vertical flow
+            // --- BỐ CỤC MÀN HÌNH DỌC: Cuộn dọc tuần tự một cột duy nhất ---
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -285,7 +318,8 @@ fun RentalScreen(
 }
 
 /**
- * Reusable Vehicle Summary Card supporting adaptive image heights for portrait & landscape.
+ * Thẻ hiển thị tóm tắt thông tin của chiếc xe đang được chọn để thuê.
+ * Tự động điều chỉnh độ cao ảnh thích ứng theo màn hình ngang/dọc qua tham số [imageHeight].
  */
 @Composable
 fun VehicleSummaryCard(
@@ -303,6 +337,7 @@ fun VehicleSummaryCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
+            // Ảnh minh họa của xe
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -320,6 +355,7 @@ fun VehicleSummaryCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            // Tên xe, dòng xe và huy hiệu năm sản xuất
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -353,10 +389,12 @@ fun VehicleSummaryCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
+            // Thanh đánh giá sao
             StarRatingBar(rating = car.rating)
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // Số km đã đi và giá thuê mỗi ngày
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -381,7 +419,8 @@ fun VehicleSummaryCard(
 }
 
 /**
- * Reusable Duration & Pricing Card containing the native Slider widget and dynamic balance calculations.
+ * Thẻ chọn số ngày thuê xe bằng Slider và hiển thị tổng quan số dư ví / tổng chi phí thuê.
+ * Đáp ứng tiêu chí của đề bài về việc sử dụng widget thanh kéo Slider cho input không phải chữ.
  */
 @Composable
 fun DurationPricingCard(
@@ -401,6 +440,7 @@ fun DurationPricingCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
+            // Tiêu đề chọn thời gian và huy hiệu hiển thị số ngày hiện tại
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -430,12 +470,12 @@ fun DurationPricingCard(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Native Slider widget for selecting rental duration from 1 to 7 days
+            // Widget thanh kéo Slider gốc của Jetpack Compose để chọn từ 1 đến 7 ngày
             Slider(
                 value = rentalDays.toFloat(),
-                onValueChange = { onDaysChange(it.roundToInt()) },
+                onValueChange = { onDaysChange(it.roundToInt()) }, // Làm tròn về số nguyên
                 valueRange = CarRentalDomain.MIN_RENTAL_DAYS.toFloat()..CarRentalDomain.MAX_RENTAL_DAYS.toFloat(),
-                // Discrete stops at every whole day (1..7 → 5 intermediate steps)
+                // Các điểm dừng gián đoạn (discrete steps): từ 1..7 ngày có 5 nấc ở giữa
                 steps = CarRentalDomain.MAX_RENTAL_DAYS - CarRentalDomain.MIN_RENTAL_DAYS - 1,
                 modifier = Modifier.fillMaxWidth(),
                 colors = SliderDefaults.colors(
@@ -445,6 +485,7 @@ fun DurationPricingCard(
                 )
             )
 
+            // Nhãn hiển thị 2 đầu mút của thanh kéo: 1 ngày và 7 ngày
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -465,12 +506,13 @@ fun DurationPricingCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Dynamic Cost & Balance Overview
+            // Bảng đối chiếu Số dư ví và Tổng chi phí dự tính
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Cột trái: Số dư tài khoản hiện tại
                 Column {
                     Text(
                         text = stringResource(R.string.current_balance_label),
@@ -488,6 +530,7 @@ fun DurationPricingCard(
                     )
                 }
 
+                // Cột phải: Tổng tiền thuê (nếu vượt quá 400 credits hoặc vượt quá số dư thì đổi sang màu đỏ cảnh báo)
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = stringResource(R.string.total_cost_label),
@@ -502,7 +545,7 @@ fun DurationPricingCard(
                             fontSize = 22.sp
                         ),
                         color = if (totalCost > CarRentalDomain.MAX_RENTAL_COST || totalCost > creditBalance) {
-                            AccentError
+                            AccentError // Đổi chữ màu đỏ khi vi phạm quy tắc
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         }
@@ -514,7 +557,7 @@ fun DurationPricingCard(
 }
 
 /**
- * Reusable banner displaying credit rule validation failures.
+ * Banner hiển thị thông báo lỗi khi vi phạm quy tắc thuê xe (ví dụ: vượt hạn mức, thiếu tiền).
  */
 @Composable
 fun ValidationErrorBanner(
@@ -556,7 +599,7 @@ fun ValidationErrorBanner(
 }
 
 /**
- * Reusable pair of action buttons (Cancel & Confirm Booking).
+ * Cặp nút bấm thực hiện hành động: Hủy (Cancel) và Xác nhận thuê (Confirm Booking).
  */
 @Composable
 fun RentalActionButtons(
@@ -568,6 +611,7 @@ fun RentalActionButtons(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        // Nút Hủy (OutlinedButton)
         OutlinedButton(
             onClick = onCancel,
             modifier = Modifier
@@ -588,6 +632,7 @@ fun RentalActionButtons(
             )
         }
 
+        // Nút Xác nhận đặt xe (Button)
         Button(
             onClick = onConfirm,
             modifier = Modifier

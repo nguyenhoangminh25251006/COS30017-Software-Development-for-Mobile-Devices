@@ -14,51 +14,67 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Instrumentation UI tests verifying screen elements, search, navigation, favourites, and interactions.
+ * Các bài kiểm thử giao diện người dùng tự động (Instrumentation UI Tests) với Compose Test Rule:
+ * Xác minh hiển thị màn hình, tìm kiếm xe, điều hướng, và thả tim vào danh sách yêu thích.
  */
 @RunWith(AndroidJUnit4::class)
 class CarRentalUITest {
 
+    // Quy tắc kiểm thử Compose tự động khởi chạy MainActivity
     @get:Rule
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
+    /**
+     * Test case 1: Kiểm tra khởi chạy ứng dụng thành công:
+     * - Tiêu đề "Car Rental" xuất hiện.
+     * - Số dư mặc định ban đầu "500" hiển thị trên thẻ.
+     * - Phân đoạn "Popular" xuất hiện.
+     * - Chiếc xe đầu tiên (Toyota Camry) hiển thị đầy đủ.
+     * - Nút "Rent" có mặt trên màn hình.
+     */
     @Test
     fun testAppLaunch_DisplaysHeaderAndVehicleCard() {
-        // App title is displayed
+        // Kiểm tra tiêu đề ứng dụng
         composeTestRule.onNodeWithText("Car Rental").assertIsDisplayed()
 
-        // Initial credit balance is displayed (500)
+        // Kiểm tra số dư tài khoản ban đầu (500)
         composeTestRule.onNodeWithText("500").assertIsDisplayed()
 
-        // Popular section is displayed
+        // Kiểm tra mục xe nổi bật
         composeTestRule.onNodeWithText("Popular").assertIsDisplayed()
 
-        // Available car (e.g., Toyota Camry) is displayed
+        // Kiểm tra xe khả dụng hiển thị
         composeTestRule.onNodeWithText("Toyota Camry").assertIsDisplayed()
 
-        // Rent button exists
+        // Kiểm tra nút Rent xuất hiện
         composeTestRule.onAllNodesWithText("Rent").onFirst().assertIsDisplayed()
     }
 
+    /**
+     * Test case 2: Kiểm tra chức năng lọc xe trong ô tìm kiếm.
+     */
     @Test
     fun testSearch_FiltersVehicleList() {
-        // Type "Tesla" in search bar
+        // Nhập từ khóa "Tesla" vào ô tìm kiếm
         composeTestRule.onNodeWithText("Search car name or model…")
             .performTextInput("Tesla")
 
-        // Tesla Model 3 should be visible
+        // Xe Tesla Model 3 phải hiển thị
         composeTestRule.onNodeWithText("Tesla Model 3").assertIsDisplayed()
 
-        // Non-matching car should not be displayed
+        // Xe không khớp (Toyota Camry) không được hiển thị
         composeTestRule.onNodeWithText("Toyota Camry").assertDoesNotExist()
     }
 
+    /**
+     * Test case 3: Kiểm tra bấm thả tim thêm xe vào danh sách Yêu thích.
+     */
     @Test
     fun testFavouriteToggle_AddsCarToFavouritesSection() {
-        // Click first heart favourite button
+        // Bấm vào biểu tượng trái tim của chiếc xe đầu tiên
         composeTestRule.onAllNodesWithContentDescription("Favourite").onFirst().performClick()
 
-        // Favourites section displays updated count
+        // Tiêu đề mục Yêu thích được cập nhật thành "Favourites (1)"
         composeTestRule.onNodeWithText("Favourites (1)").assertIsDisplayed()
     }
 }

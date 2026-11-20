@@ -13,20 +13,21 @@ import androidx.compose.ui.unit.sp
 import com.example.myapplication.ui.theme.AppTextStyles
 
 /**
- * Thin 1dp outline used by cards, badges and outlined buttons across both screens.
+ * Đường viền mảnh 1dp dùng chung cho các Card, Badge và Outlined Button trên cả hai màn hình.
+ * Tự động đổi màu viền theo Theme sáng/tối qua colorScheme.outlineVariant.
  */
 @Composable
 fun outlineBorder(): BorderStroke =
     BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
 /**
- * Bold section heading (e.g. "Popular", "Favourites (2)").
+ * Tiêu đề in đậm cho từng phân đoạn/mục giao diện (ví dụ: "Xe nổi bật", "Yêu thích (2)", v.v.).
  */
 @Composable
 fun SectionTitle(
-    text: String,
-    modifier: Modifier = Modifier,
-    fontSize: TextUnit = 18.sp
+    text: String,                      // Nội dung tiêu đề
+    modifier: Modifier = Modifier,     // Modifier tùy biến layout
+    fontSize: TextUnit = 18.sp         // Kích cỡ chữ, mặc định là 18.sp
 ) {
     Text(
         text = text,
@@ -37,12 +38,12 @@ fun SectionTitle(
 }
 
 /**
- * Small rounded outlined badge with neutral background (e.g. "5 cars ready", "1 / 5", "2024").
+ * Huy hiệu bo tròn nhỏ có viền và nền trung tính (ví dụ hiển thị "5 xe sẵn sàng", "1 / 5", "2024").
  */
 @Composable
 fun OutlinedBadge(
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit    // Nội dung bên trong badge (thường là Text)
 ) {
     Surface(
         shape = RoundedCornerShape(8.dp),

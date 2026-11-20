@@ -9,15 +9,14 @@ import org.junit.runner.RunWith
 import org.junit.Assert.*
 
 /**
- * Instrumented test, which will execute on an Android device.
- *
- * See [testing documentation](http://d.android.com/tools/testing).
+ * Bài kiểm thử thiết bị Android mẫu (Instrumented Test) cho Tuần 1.
+ * Chạy trên thiết bị thật hoặc máy ảo để kiểm tra package name và Context.
  */
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
     @Test
     fun useAppContext() {
-        // Context of the app under test.
+        // Lấy Context của ứng dụng được kiểm thử
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("com.example.myapplication", appContext.packageName)
     }

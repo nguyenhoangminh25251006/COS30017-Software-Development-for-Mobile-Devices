@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -101,43 +102,56 @@ import com.example.myapplication.ui.theme.AppTextStyles
 import com.example.myapplication.ui.theme.MyApplicationTheme
 
 /**
- * Activity 1: Car Rental Dashboard.
- * Clean, modern editorial automotive UI with horizontal swipeable vehicle cards,
- * real-time search & sorting, favourites tracking, active bookings management,
- * adaptive portrait/landscape layout, and bilingual language switching (English / Vietnamese).
+ * Màn hình 1 (Activity 1): Bảng Điều Khiển và Danh Mục Thuê Xe (Car Rental Dashboard).
+ * Thiết kế giao diện hiện đại theo phong cách tạp chí ô tô (Editorial Automotive):
+ * - Danh sách thẻ xe lướt ngang dạng Carousel tương tác mượt mà.
+ * - Tìm kiếm xe và sắp xếp danh mục theo thời gian thực (Real-time Search & Sort).
+ * - Theo dõi và quản lý danh sách xe yêu thích (Favourites).
+ * - Quản lý và hoàn trả các xe đang thuê (Active Bookings & Return Reversal).
+ * - Bố cục giao diện thích ứng linh hoạt giữa màn hình Dọc và Ngang (Adaptive Portrait/Landscape).
+ * - Chuyển đổi ngôn ngữ trực tiếp trong ứng dụng (Tiếng Anh / Tiếng Việt).
+ * - Bật/tắt chế độ Giao diện Tối / Sáng (Dark / Light Mode).
  */
 class MainActivity : ComponentActivity() {
 
+    // Khởi tạo ViewModel dùng chung bằng delegation viewModels()
     private val viewModel: CarRentalViewModel by viewModels()
 
+    @SuppressLint("LocalContextGetResourceValueCall")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Bật chế độ hiển thị toàn viền màn hình (Edge-to-Edge)
         enableEdgeToEdge()
 
         setContent {
+            // Lắng nghe các luồng trạng thái từ ViewModel dưới dạng Compose State
             val isDarkMode by viewModel.isDarkMode.collectAsState()
             val appLanguage by viewModel.appLanguage.collectAsState()
             val localizedToast by viewModel.localizedToast.collectAsState()
 
-            // Activity Result API launcher for opening RentalActivity
+            // Sử dụng Activity Result API hiện đại để mở màn hình RentalActivity và nhận kết quả trả về
             val rentalLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartActivityForResult()
             ) { result ->
+                // Khi người dùng hoàn tất đặt xe bên màn hình RentalActivity và bấm Confirm
                 if (result.resultCode == RESULT_OK) {
                     val data = result.data
                     val bookedCarId = data?.getStringExtra(RentalActivity.EXTRA_BOOKED_CAR_ID)
                     val rentalDays = data?.getIntExtra(RentalActivity.EXTRA_RENTAL_DAYS, 0) ?: 0
+                    // Tiến hành xử lý trừ tiền và lưu đơn thuê vào hệ thống
                     if (bookedCarId != null && rentalDays > 0) {
                         viewModel.processBookingResult(bookedCarId, rentalDays)
                     }
                 } else {
+                    // Người dùng bấm Hủy (Cancel) hoặc phím Back hệ thống
                     viewModel.notifyBookingCancelled()
                 }
             }
 
+            // Bọc giao diện trong AppLocaleProvider để hỗ trợ chuyển đổi ngôn ngữ tức thì
             AppLocaleProvider(language = appLanguage) {
-                // LocalContext here is already localized, so toasts follow the in-app language
                 val context = LocalContext.current
+                // Hiển thị thông báo Toast mỗi khi có thông điệp mới từ ViewModel
                 LaunchedEffect(localizedToast) {
                     localizedToast?.let { toast ->
                         val text = context.getString(toast.resId, *toast.formatArgs.toTypedArray())
@@ -146,6 +160,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Áp dụng Theme giao diện (tự động đổi màu Sáng/Tối)
                 MyApplicationTheme(darkTheme = isDarkMode) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
@@ -156,8 +171,10 @@ class MainActivity : ComponentActivity() {
                             isDarkMode = isDarkMode,
                             appLanguage = appLanguage,
                             onRentClick = { car ->
+                                // Chuyển sang RentalActivity (Activity 2) bằng Explicit Intent
+                                // Đóng gói đối tượng Car (Parcelable), số dư tài khoản, theme và ngôn ngữ
                                 val intent = Intent(this, RentalActivity::class.java).apply {
-                                    putExtra(RentalActivity.EXTRA_CAR, car)
+                                    putExtra(RentalActivity.EXTRA_CAR, car) // extra là đối tượng Parcelable Car
                                     putExtra(
                                         RentalActivity.EXTRA_CREDIT_BALANCE,
                                         viewModel.creditBalance.value
@@ -175,6 +192,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Giao diện chính của màn hình danh mục (Catalogue Screen).
+ * Hỗ trợ bố cục thích ứng (Adaptive Layout) tự động sắp xếp lại các khối khi xoay ngang/dọc điện thoại.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogueScreen(
@@ -183,8 +204,10 @@ fun CatalogueScreen(
     appLanguage: String,
     onRentClick: (Car) -> Unit
 ) {
+    // Phát hiện hướng màn hình hiện tại: Ngang (Landscape) hay Dọc (Portrait)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    // Thu thập các trạng thái từ ViewModel
     val creditBalance by viewModel.creditBalance.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val sortOption by viewModel.sortOption.collectAsState()
@@ -194,10 +217,11 @@ fun CatalogueScreen(
     val favouriteCars by viewModel.favouriteCars.collectAsState()
     val currentCarIndex by viewModel.currentCarIndex.collectAsState()
 
-    // Persist UI controls across orientation changes
+    // Trạng thái hiển thị menu chọn ngôn ngữ (bảo toàn khi xoay màn hình nhờ rememberSaveable)
     var showLanguageMenu by rememberSaveable { mutableStateOf(false) }
 
-    // Sections shared by the portrait and landscape layouts
+    // --- Định nghĩa các khối giao diện con (dùng chung cho cả màn hình ngang và dọc) ---
+    // Khối 1: Thẻ hiển thị số dư tài khoản
     val creditCard: @Composable (Modifier) -> Unit = { modifier ->
         AccountCreditBalanceCard(
             creditBalance = creditBalance,
@@ -205,6 +229,8 @@ fun CatalogueScreen(
             modifier = modifier
         )
     }
+
+    // Khối 2: Thanh tìm kiếm và các Chip sắp xếp
     val searchControls: @Composable (Modifier) -> Unit = { modifier ->
         SearchAndSortControls(
             searchQuery = searchQuery,
@@ -215,6 +241,8 @@ fun CatalogueScreen(
             modifier = modifier
         )
     }
+
+    // Khối 3: Danh sách xe nổi bật có thể lướt ngang (Carousel)
     val popularCars: @Composable () -> Unit = {
         PopularCarsSection(
             availableCars = availableCars,
@@ -229,6 +257,8 @@ fun CatalogueScreen(
             onClearSearch = { viewModel.setSearchQuery("") }
         )
     }
+
+    // Khối 4: Mục các xe yêu thích (Favourites)
     val favouritesSection: @Composable (Modifier) -> Unit = { modifier ->
         FavouritesSection(
             favouriteCars = favouriteCars,
@@ -237,6 +267,8 @@ fun CatalogueScreen(
             modifier = modifier
         )
     }
+
+    // Khối 5: Mục các xe đã thuê và nút trả xe (Rented Cars & Return)
     val rentedSection: @Composable (Modifier) -> Unit = { modifier ->
         RentedCarsSection(
             rentedBookings = rentedBookings,
@@ -260,7 +292,7 @@ fun CatalogueScreen(
                     )
                 },
                 actions = {
-                    // Language Switcher Dropdown (EN / VI)
+                    // Nút bấm mở Menu chọn Ngôn ngữ (EN / VI)
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
@@ -292,6 +324,7 @@ fun CatalogueScreen(
                             }
                         }
 
+                        // Danh sách tùy chọn ngôn ngữ xổ xuống (Dropdown Menu)
                         DropdownMenu(
                             expanded = showLanguageMenu,
                             onDismissRequest = { showLanguageMenu = false }
@@ -320,7 +353,7 @@ fun CatalogueScreen(
                         }
                     }
 
-                    // Minimalist Dark / Light Mode Switch
+                    // Công tắc chuyển đổi chế độ Sáng / Tối (Dark / Light Mode Switch)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(end = 12.dp)
@@ -361,7 +394,8 @@ fun CatalogueScreen(
             verticalArrangement = Arrangement.spacedBy(if (isLandscape) 16.dp else 18.dp)
         ) {
             if (isLandscape) {
-                // Adaptive Landscape Layout: side-by-side header & dual-pane bottom dashboard
+                // --- BỐ CỤC MÀN HÌNH NGANG (Adaptive Landscape Layout) ---
+                // Hàng trên: Thẻ số dư bên trái, thanh tìm kiếm bên phải
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -370,7 +404,9 @@ fun CatalogueScreen(
                     creditCard(Modifier.weight(0.42f))
                     searchControls(Modifier.weight(0.58f))
                 }
+                // Hàng giữa: Danh sách xe nổi bật
                 popularCars()
+                // Hàng dưới: Chia đôi màn hình - Bên trái xe Yêu thích, bên phải xe Đã thuê
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -380,7 +416,8 @@ fun CatalogueScreen(
                     rentedSection(Modifier.weight(1f))
                 }
             } else {
-                // Portrait Layout: single column vertical flow
+                // --- BỐ CỤC MÀN HÌNH DỌC (Portrait Layout) ---
+                // Sắp xếp tuần tự từ trên xuống dưới dạng một cột duy nhất
                 creditCard(Modifier)
                 searchControls(Modifier)
                 popularCars()
@@ -394,7 +431,7 @@ fun CatalogueScreen(
 }
 
 /**
- * Reusable Account Credit Balance Card.
+ * Thẻ hiển thị số dư tài khoản người dùng và số lượng xe đang sẵn sàng.
  */
 @Composable
 fun AccountCreditBalanceCard(
@@ -440,6 +477,7 @@ fun AccountCreditBalanceCard(
                 )
             }
 
+            // Huy hiệu hiển thị số lượng xe đang sẵn sàng thuê
             OutlinedBadge {
                 Text(
                     text = stringResource(R.string.cars_ready_format, availableCarsCount),
@@ -453,7 +491,7 @@ fun AccountCreditBalanceCard(
 }
 
 /**
- * Reusable Search Field and Sort Filter Chips.
+ * Bộ điều khiển Tìm kiếm xe và các Chip Sắp xếp (Search & Sort Controls).
  */
 @Composable
 fun SearchAndSortControls(
@@ -468,7 +506,7 @@ fun SearchAndSortControls(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Minimalist Monochromatic Search Field
+        // Ô nhập tìm kiếm xe đơn sắc tinh tế (OutlinedTextField)
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onSearchQueryChange,
@@ -490,6 +528,7 @@ fun SearchAndSortControls(
                 )
             },
             trailingIcon = {
+                // Nút xóa nhanh nội dung tìm kiếm (chỉ xuất hiện khi có văn bản)
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = onClearSearch) {
                         Icon(
@@ -512,7 +551,7 @@ fun SearchAndSortControls(
             singleLine = true
         )
 
-        // Monochromatic Quick Sort Filter Chips (one per SortOption)
+        // Hàng các Chip lựa chọn tiêu chí sắp xếp (Sort Chips)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -527,6 +566,7 @@ fun SearchAndSortControls(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            // Duyệt qua từng lựa chọn trong enum SortOption và tạo FilterChip
             SortOption.entries.forEach { option ->
                 val selected = sortOption == option
                 FilterChip(
@@ -558,8 +598,8 @@ fun SearchAndSortControls(
 }
 
 /**
- * Reusable Horizontal Swipeable Popular Vehicles Section.
- * Features clean swipeable vehicle cards and counter badge, supporting adaptive sizing for landscape mode.
+ * Mục Xe Nổi Bật (Popular Vehicles Section) với danh sách cuộn ngang (LazyRow).
+ * Hỗ trợ lưu trữ vị trí cuộn khi xoay màn hình và tự động đặt lại khi đổi bộ lọc tìm kiếm/sắp xếp.
  */
 @Composable
 fun PopularCarsSection(
@@ -577,6 +617,7 @@ fun PopularCarsSection(
 ) {
     Column(modifier = modifier) {
         if (availableCars.isEmpty()) {
+            // Trường hợp không có xe nào phù hợp với tìm kiếm hoặc tất cả xe đã được thuê
             SectionTitle(text = stringResource(R.string.section_popular), fontSize = 20.sp)
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -630,20 +671,20 @@ fun PopularCarsSection(
                 }
             }
         } else {
-            // A new sort or search recreates the list state, so the carousel starts from the first car.
-            // On rotation the keys are unchanged and the state starts at the saved car index.
+            // Sử dụng key(sortOption, searchQuery) để làm mới state danh sách khi đổi sắp xếp hoặc tìm kiếm,
+            // nhưng khi xoay màn hình (orientation change) các key này giữ nguyên nên vị trí xe được bảo toàn.
             key(sortOption, searchQuery) {
                 val popularListState = rememberLazyListState(
                     initialFirstVisibleItemIndex = currentCarIndex.coerceIn(0, availableCars.lastIndex)
                 )
 
-                // Keep view model in sync with user scrolling
+                // Đồng bộ chỉ số xe đang xem với ViewModel mỗi khi người dùng cuộn
                 LaunchedEffect(popularListState) {
                     snapshotFlow { popularListState.firstVisibleItemIndex }
                         .collect { onCarIndexChange(it) }
                 }
 
-                // Header with Section Title and Vehicle Counter Badge
+                // Tiêu đề mục và Huy hiệu đếm vị trí xe (ví dụ: "1 / 5")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -666,7 +707,7 @@ fun PopularCarsSection(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Full-width Horizontal Swipeable vehicle cards
+                // Danh sách các thẻ xe cuộn ngang (LazyRow)
                 LazyRow(
                     state = popularListState,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -689,7 +730,8 @@ fun PopularCarsSection(
 }
 
 /**
- * Reusable Favourites Section.
+ * Mục Danh Sách Xe Yêu Thích (Favourites Section).
+ * Hiển thị các thẻ xe nhỏ gọn được thả tim. Xe đang được thuê vẫn có thể nằm trong mục này (gắn nhãn Đã Thuê).
  */
 @Composable
 fun FavouritesSection(
@@ -769,7 +811,9 @@ fun FavouritesSection(
 }
 
 /**
- * Reusable Currently Rented Cars Section.
+ * Mục Xe Đang Được Thuê (Rented Cars Section).
+ * Cho phép xem chi tiết các xe đang hoạt động và cung cấp nút Trả xe (Return Car)
+ * để hoàn lại credits và đưa xe trở về trạng thái có thể thuê.
  */
 @Composable
 fun RentedCarsSection(
@@ -840,6 +884,7 @@ fun RentedCarsSection(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
+                            // Nút bấm hoàn trả xe (Return)
                             OutlinedButton(
                                 onClick = { onReturnClick(booking.car.id) },
                                 shape = RoundedCornerShape(8.dp),
@@ -865,9 +910,9 @@ fun RentedCarsSection(
 }
 
 /**
- * Modern Popular vehicle card matching editorial automotive reference design.
- * Features large vehicle image (adaptive height for portrait/landscape), heart favourite toggle,
- * vehicle specs (model, year, kilometres), rating stars, and pill 'Rent' action button.
+ * Thẻ hiển thị một chiếc xe nổi bật (Popular Car Card) theo phong cách tạp chí ô tô hiện đại.
+ * Bao gồm: ảnh xe độ phân giải cao, nút thả tim yêu thích góc phải trên,
+ * giá thuê mỗi ngày, thông số kỹ thuật (model, năm, số km), thanh đánh giá sao, và nút bấm Rent.
  */
 @Composable
 fun PopularCarCard(
@@ -877,6 +922,7 @@ fun PopularCarCard(
     onToggleFavourite: () -> Unit,
     onRentClick: () -> Unit
 ) {
+    // Điều chỉnh kích thước thẻ và ảnh xe tương thích theo hướng ngang / dọc
     val cardWidth = if (isLandscape) 300.dp else 280.dp
     val imageHeight = if (isLandscape) 140.dp else 180.dp
 
@@ -892,7 +938,7 @@ fun PopularCarCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column {
-            // Vehicle Image Box with top-right floating Heart Icon
+            // Khung chứa ảnh xe kèm biểu tượng nút thả tim nổi góc trên
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -906,7 +952,7 @@ fun PopularCarCard(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Heart Favourite Toggle Button (translucent backdrop follows the theme)
+                // Nút bấm thả tim (Favourite Toggle) có nền mờ bo tròn
                 IconButton(
                     onClick = onToggleFavourite,
                     modifier = Modifier
@@ -927,13 +973,13 @@ fun PopularCarCard(
                 }
             }
 
-            // Card Body Details
+            // Phần thân chứa thông tin chi tiết của xe
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(14.dp)
             ) {
-                // Title and Daily Cost
+                // Tên xe và Giá thuê mỗi ngày
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -970,7 +1016,7 @@ fun PopularCarCard(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Vehicle Specifications: Model, Year, Kilometres
+                // Các dòng thông số kỹ thuật xe: Model, Năm sản xuất, Số km đã đi
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     CarSpecRow(Icons.Default.DirectionsCar, stringResource(R.string.model_format, car.model))
                     CarSpecRow(Icons.Default.CalendarToday, stringResource(R.string.year_format, car.year))
@@ -979,7 +1025,7 @@ fun PopularCarCard(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Bottom Row: Star Rating & Pill Rent Button
+                // Hàng chân thẻ: Đánh giá sao & Nút hành động 'Rent' (Thuê xe) hình viên thuốc bo tròn
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -1025,7 +1071,7 @@ fun PopularCarCard(
 }
 
 /**
- * Single icon + label line in the vehicle card specification list.
+ * Một dòng đơn lẻ hiển thị icon và nhãn thông số kỹ thuật xe (ví dụ: dòng Odometer, Năm).
  */
 @Composable
 private fun CarSpecRow(icon: ImageVector, text: String) {

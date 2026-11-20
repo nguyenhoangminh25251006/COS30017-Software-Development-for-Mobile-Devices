@@ -11,13 +11,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * In-memory repository for application data.
- * Manages the car dataset, user credits, favourites, active bookings, search, and sorting.
- * No persistent storage (database/preferences) is used per specification.
+ * Repository lưu trữ dữ liệu trong bộ nhớ (In-memory Repository).
+ * Quản lý danh sách các xe mẫu, số dư tài khoản của người dùng, danh sách yêu thích,
+ * các lượt thuê đang hoạt động, từ khóa tìm kiếm và tiêu chí sắp xếp.
+ * Theo yêu cầu đề bài, ứng dụng không dùng cơ sở dữ liệu vĩnh viễn (Room/SharedPreferences).
  */
 class CarRentalRepository {
 
-    // 5 distinct sample cars with realistic, internally consistent data, detailed specs, and high-res images
+    // Danh sách 5 chiếc xe mẫu với đầy đủ thông số kỹ thuật thực tế và ảnh tương ứng
     val sampleCars = listOf(
         Car(
             id = "car_001",
@@ -106,37 +107,47 @@ class CarRentalRepository {
         )
     )
 
+    // Quản lý số dư tài khoản của người dùng (khởi tạo 500 credits) dạng StateFlow phản ứng thời gian thực
     private val _creditBalance = MutableStateFlow(CarRentalDomain.INITIAL_CREDIT_BALANCE)
     val creditBalance: StateFlow<Int> = _creditBalance.asStateFlow()
 
+    // Tập hợp ID của các xe được người dùng thả tim yêu thích (dạng Set để tránh trùng lặp)
     private val _favourites = MutableStateFlow<Set<String>>(emptySet())
     val favourites: StateFlow<Set<String>> = _favourites.asStateFlow()
 
+    // Danh sách đối tượng xe yêu thích để hiển thị trực tiếp lên giao diện mục Yêu thích
     private val _favouriteCars = MutableStateFlow<List<Car>>(emptyList())
     val favouriteCars: StateFlow<List<Car>> = _favouriteCars.asStateFlow()
 
+    // Danh sách các lượt xe đang được thuê hiện tại
     private val _rentedBookings = MutableStateFlow<List<RentalBooking>>(emptyList())
     val rentedBookings: StateFlow<List<RentalBooking>> = _rentedBookings.asStateFlow()
 
+    // Từ khóa tìm kiếm hiện tại
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    // Tiêu chí sắp xếp hiện tại (mặc định: Đánh giá cao nhất xếp trước)
     private val _sortOption = MutableStateFlow(SortOption.RATING_DESC)
     val sortOption: StateFlow<SortOption> = _sortOption.asStateFlow()
 
+    // Vị trí xe đang được chọn xem trong danh sách lướt ngang
     private val _currentCarIndex = MutableStateFlow(0)
     val currentCarIndex: StateFlow<Int> = _currentCarIndex.asStateFlow()
 
+    // Danh sách các xe đang sẵn sàng cho thuê sau khi lọc tìm kiếm và sắp xếp
     private val _availableCars = MutableStateFlow<List<Car>>(emptyList())
     val availableCars: StateFlow<List<Car>> = _availableCars.asStateFlow()
 
     init {
+        // Khi Repository được khởi tạo, tính toán ngay danh sách xe khả dụng và xe yêu thích
         updateComputedCars()
         updateFavouriteCars()
     }
 
     /**
-     * Recomputes the available list and keeps the current index inside its bounds.
+     * Tính toán lại danh sách xe khả dụng và điều chỉnh chỉ số index hiện tại
+     * để không bị vượt quá giới hạn (out of bounds) của danh sách mới.
      */
     private fun updateComputedCars() {
         val available = getAvailableCars()
@@ -144,12 +155,15 @@ class CarRentalRepository {
         _currentCarIndex.value = _currentCarIndex.value.coerceIn(0, (available.size - 1).coerceAtLeast(0))
     }
 
+    /**
+     * Cập nhật danh sách đối tượng các xe nằm trong mục Yêu thích.
+     */
     private fun updateFavouriteCars() {
         _favouriteCars.value = getFavouriteCars()
     }
 
     /**
-     * Gets the list of available cars (excluding rented cars), filtered by search query and sorted.
+     * Lấy danh sách các xe có thể thuê (loại trừ các xe đã thuê, áp dụng tìm kiếm và sắp xếp).
      */
     fun getAvailableCars(): List<Car> {
         val rentedIds = _rentedBookings.value.map { it.car.id }.toSet()
@@ -162,7 +176,7 @@ class CarRentalRepository {
     }
 
     /**
-     * Advances to the next available car in the list (cycling).
+     * Chuyển sang chiếc xe tiếp theo trong danh sách (quay vòng tuần hoàn).
      */
     fun nextCar() {
         val size = _availableCars.value.size
@@ -170,8 +184,8 @@ class CarRentalRepository {
     }
 
     /**
-     * Sets the active car index (e.g. when swiping or scrolling carousel),
-     * ensuring state persists across screen orientation changes.
+     * Đặt trực tiếp chỉ số xe đang xem (ví dụ khi người dùng vuốt trên carousel),
+     * giúp đồng bộ vị trí cuộn khi màn hình xoay ngang / dọc.
      */
     fun setCurrentCarIndex(index: Int) {
         val lastIndex = _availableCars.value.lastIndex
@@ -181,7 +195,7 @@ class CarRentalRepository {
     }
 
     /**
-     * Updates search query and resets car navigation index.
+     * Cập nhật từ khóa tìm kiếm xe và đưa con trỏ hiển thị xe về vị trí đầu tiên (0).
      */
     fun setSearchQuery(query: String) {
         _searchQuery.value = query
@@ -190,7 +204,7 @@ class CarRentalRepository {
     }
 
     /**
-     * Updates sort option and resets car navigation index.
+     * Thay đổi tiêu chí sắp xếp và đưa con trỏ xe về vị trí đầu tiên.
      */
     fun setSortOption(option: SortOption) {
         _sortOption.value = option
@@ -199,7 +213,8 @@ class CarRentalRepository {
     }
 
     /**
-     * Toggles favourite status for a given car ID.
+     * Bật/tắt trạng thái yêu thích (thả tim) cho một chiếc xe theo ID.
+     * Nếu đã có thì xóa khỏi yêu thích, nếu chưa có thì thêm vào.
      */
     fun toggleFavourite(carId: String) {
         val current = _favourites.value
@@ -208,7 +223,8 @@ class CarRentalRepository {
     }
 
     /**
-     * Gets all favourite cars regardless of availability (a rented car may remain favourite).
+     * Lấy danh sách toàn bộ các xe yêu thích (kể cả những xe đang được thuê).
+     * Theo đề bài, một chiếc xe dù đang được thuê vẫn có thể được giữ trong mục Yêu thích.
      */
     fun getFavouriteCars(): List<Car> {
         val favSet = _favourites.value
@@ -216,8 +232,12 @@ class CarRentalRepository {
     }
 
     /**
-     * Processes a booking for [car] for [rentalDays].
-     * Deducts credits and records booking only if validation succeeds.
+     * Xử lý giao dịch thuê xe:
+     * - Kiểm tra tính hợp lệ qua [CarRentalDomain.validateRental].
+     * - Nếu thành công:
+     *   + Trừ số dư tài khoản người dùng tương ứng với tổng chi phí.
+     *   + Thêm đơn thuê mới vào danh sách xe đã thuê (_rentedBookings).
+     *   + Cập nhật lại danh sách xe sẵn sàng thuê (xe này sẽ biến mất khỏi danh mục khả dụng).
      */
     fun processBooking(car: Car, rentalDays: Int): ValidationResult {
         val isAlreadyRented = _rentedBookings.value.any { it.car.id == car.id }
@@ -232,17 +252,18 @@ class CarRentalRepository {
             val totalCost = CarRentalDomain.calculateTotalCost(car.dailyCost, rentalDays)
             _creditBalance.value -= totalCost
             _rentedBookings.value = _rentedBookings.value + RentalBooking(car, rentalDays, totalCost)
-            _currentCarIndex.value = 0 // Reset index for remaining available cars
+            _currentCarIndex.value = 0 // Đưa vị trí xe xem về đầu cho danh sách xe còn lại
             updateComputedCars()
         }
         return validation
     }
 
     /**
-     * Returns a rented car back to availability and refunds the rental credits.
-     * Fulfills reversal of committed booking requirement.
-     *
-     * @return the returned booking, or null if the car was not rented.
+     * Trả xe đã thuê (Return Car):
+     * - Xóa xe khỏi danh sách xe đã thuê.
+     * - Hoàn lại toàn bộ credits đã thanh toán cho xe đó vào tài khoản người dùng.
+     * - Xe sẽ quay trở lại danh sách xe có thể thuê ngay lập tức.
+     * Đáp ứng yêu cầu hoàn tác giao dịch đã đặt (reversal of committed booking).
      */
     fun returnRentedCar(carId: String): RentalBooking? {
         val booking = _rentedBookings.value.find { it.car.id == carId } ?: return null
@@ -253,7 +274,7 @@ class CarRentalRepository {
     }
 
     /**
-     * Resets repository state to initial values (useful for testing).
+     * Đặt lại toàn bộ dữ liệu Repository về trạng thái ban đầu (thường dùng trong Unit Test).
      */
     fun resetState() {
         _creditBalance.value = CarRentalDomain.INITIAL_CREDIT_BALANCE
