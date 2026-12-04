@@ -77,6 +77,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             binding.txtLastReading.text = getString(
                 R.string.last_reading, Formatters.relative(latest.startedAt), latest.activity.label,
             )
+            binding.gauge.showNeedle = true
             binding.gauge.setValue(latest.avgBpm.toFloat())
             binding.cardCurrent.setOnClickListener {
                 findNavController().navigate(R.id.action_home_to_detail, sessionArgs(latest.id))
@@ -87,6 +88,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             binding.imgZoneCheck.isVisible = false
             binding.txtLatestBpm.text = "—"
             binding.txtLastReading.setText(R.string.tap_measure_hint)
+            binding.gauge.showNeedle = false
             binding.gauge.setValue(40f, animate = false)
             binding.cardCurrent.setOnClickListener(null)
         }

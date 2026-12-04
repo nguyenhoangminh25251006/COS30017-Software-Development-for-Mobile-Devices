@@ -3,7 +3,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/homeFragment" android:icon="@drawable/ic_home" android:title="@string/nav_home" />
     <item android:id="@+id/historyFragment" android:icon="@drawable/ic_history" android:title="@string/nav_history" />
-    <item android:id="@+id/nav_measure_slot" android:enabled="false" android:icon="@drawable/ic_measure_placeholder" android:title="@string/nav_measure" />
+    <item android:id="@+id/nav_measure_slot" android:enabled="false" android:icon="@drawable/ic_measure_placeholder" android:title="" android:contentDescription="@string/nav_measure" />
     <item android:id="@+id/airFragment" android:icon="@drawable/ic_air" android:title="@string/nav_air" />
     <item android:id="@+id/settingsFragment" android:icon="@drawable/ic_settings" android:title="@string/nav_settings" />
 </menu>

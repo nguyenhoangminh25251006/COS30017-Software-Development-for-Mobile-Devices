@@ -43,6 +43,10 @@ class GaugeView @JvmOverloads constructor(
     }
     private val oval = RectF()
 
+    /** false khi chưa có số đo: chỉ vẽ cung màu, không vẽ kim (tránh hiểu nhầm là 40 bpm). */
+    var showNeedle = true
+        set(value) { field = value; invalidate() }
+
     fun setValue(value: Float, animate: Boolean = true) {
         val target = value.coerceIn(minValue, maxValue)
         animator?.cancel()
@@ -87,6 +91,7 @@ class GaugeView @JvmOverloads constructor(
             canvas.drawCircle(cx + (tr * cos(a)).toFloat(), cy + (tr * sin(a)).toFloat(), 1.4f * d, tickPaint)
         }
 
+        if (!showNeedle) return
         val frac = (displayed - minValue) / (maxValue - minValue)
         val a = Math.toRadians(180.0 + 180.0 * frac)
         val inner = r * 0.5f
