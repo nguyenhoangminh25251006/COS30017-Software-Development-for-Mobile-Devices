@@ -1,0 +1,76 @@
+package com.example.pulsesense.ui.measure
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.navigation.fragment.findNavController
+import com.example.pulsesense.R
+import com.example.pulsesense.databinding.SheetSaveSessionBinding
+import com.example.pulsesense.domain.ActivityTag
+import com.example.pulsesense.domain.AqiLevel
+import com.example.pulsesense.ui.common.container
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.chip.Chip
+
+/**
+ * Bước **Create** của CRUD (Figma 12_measure_save_sheet).
+ * Dùng chung ViewModel với [MeasureFragment] (owner = parent fragment) nên
+ * kết quả đo không bị mất khi sheet được tạo lại sau xoay màn hình.
+ */
+class SaveSessionBottomSheet : BottomSheetDialogFragment() {
+
+    private var _binding: SheetSaveSessionBinding? = null
+    private val binding get() = _binding!!
+    private val viewModel get() = (requireParentFragment() as MeasureFragment).viewModel
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = SheetSaveSessionBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        isCancelable = false
+        val result = viewModel.state.value?.result ?: return dismiss()
+
+        binding.txtSubtitle.text = getString(R.string.sheet_subtitle, result.durationSec, result.samples.size)
+        binding.valAvg.text = result.stats.avg.toString()
+        binding.valMin.text = result.stats.min.toString()
+        binding.valMax.text = result.stats.max.toString()
+        binding.valSpo2.text = result.spo2?.let { "$it%" } ?: "—"
+
+        ActivityTag.entries.forEach { tag ->
+            val chip = layoutInflater.inflate(R.layout.item_choice_chip, binding.chipsActivity, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = tag.label
+            chip.tag = tag
+            chip.isChecked = tag == ActivityTag.RESTING
+            binding.chipsActivity.addView(chip)
+        }
+
+        val env = container.environmentRepository.latest.value
+        binding.txtEnv.text = env?.let {
+            val aqi = it.aqi?.let { a -> " · AQI $a (${AqiLevel.of(a).label})" } ?: ""
+            getString(R.string.sheet_env, it.temperatureC.toInt(), it.humidity ?: 0, aqi)
+        } ?: getString(R.string.sheet_env_missing)
+
+        binding.btnSave.setOnClickListener {
+            val checked = binding.chipsActivity.findViewById<Chip>(binding.chipsActivity.checkedChipId)
+            viewModel.save(checked?.tag as? ActivityTag ?: ActivityTag.RESTING, binding.inputNote.text?.toString().orEmpty())
+            dismiss()
+        }
+        binding.btnDiscard.setOnClickListener {
+            dismiss()
+            requireParentFragment().findNavController().navigateUp()
+        }
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+
+    companion object {
+        const val TAG = "save_session"
+    }
+}
