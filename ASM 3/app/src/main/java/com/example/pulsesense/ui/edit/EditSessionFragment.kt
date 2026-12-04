@@ -1,5 +1,6 @@
 package com.example.pulsesense.ui.edit
 
+import com.example.pulsesense.ui.common.text
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -41,7 +42,7 @@ class EditSessionFragment : Fragment(R.layout.fragment_edit_session) {
         ActivityTag.entries.forEach { tag ->
             val chip = layoutInflater.inflate(R.layout.item_choice_chip, binding.chipsActivity, false) as Chip
             chip.id = View.generateViewId()
-            chip.text = tag.label
+            chip.setText(tag.labelRes)
             chip.tag = tag
             chip.setOnCheckedChangeListener { _, checked -> if (checked && !syncing) viewModel.update { it.copy(tag = tag) } }
             binding.chipsActivity.addView(chip)
@@ -56,10 +57,11 @@ class EditSessionFragment : Fragment(R.layout.fragment_edit_session) {
 
         viewModel.form.observe(viewLifecycleOwner, ::renderForm)
         viewModel.errors.observe(viewLifecycleOwner) { e ->
-            binding.layoutBpm.error = e.bpmError
-            binding.layoutSpo2.error = e.spo2Error
-            binding.layoutNote.error = e.noteError
-            binding.layoutDate.error = e.timeError
+            val ctx = requireContext()
+            binding.layoutBpm.error = e.bpmError?.let(ctx::text)
+            binding.layoutSpo2.error = e.spo2Error?.let(ctx::text)
+            binding.layoutNote.error = e.noteError?.let(ctx::text)
+            binding.layoutDate.error = e.timeError?.let(ctx::text)
         }
         viewModel.canSave.observe(viewLifecycleOwner) { ok ->
             binding.btnSave.isEnabled = ok

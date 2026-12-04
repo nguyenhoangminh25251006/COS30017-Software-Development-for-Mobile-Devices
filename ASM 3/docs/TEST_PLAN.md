@@ -12,7 +12,7 @@ Run on 2026-12-04, Pixel 9 AVD (Android 17 preview image, x86_64).
 
 | Suite | Tests | Result |
 |---|---|---|
-| JVM unit tests (`app/src/test`) | 57 | ✅ 57 passed |
+| JVM unit tests (`app/src/test`) | 61 | ✅ 61 passed |
 | Instrumented tests (`app/src/androidTest`) | 8 | ✅ 8 passed |
 
 ## Strategy
@@ -25,7 +25,7 @@ The testing pyramid follows the architecture:
 4. **Room on a device.** An in-memory database checks the TypeConverters and SQL queries on real SQLite.
 5. **UI (Espresso).** End-to-end CRUD and navigation flows with the demo sensor.
 
-## Unit tests (57)
+## Unit tests (61)
 
 | Class | # | What it proves |
 |---|---|---|
@@ -39,13 +39,14 @@ The testing pyramid follows the architecture:
 | `SensorFrameParserTest` | 4 | firmware JSON parsed; missing fields default; malformed/HTML body → `null`, no crash |
 | `ConvertersTest` | 2 | sample list and enum round trips, tolerant of bad CSV |
 | `DeviceRepositoryTest` | 3 | address normalisation, source chosen from settings (demo overrides), `/api/info` connection test |
-| `SettingsRepositoryTest` | 2 | persistence round trip; out-of-range city index falls back |
+| `SettingsRepositoryTest` | 3 | persistence round trip incl. device-location city; corrupt coordinates fall back; default city from time zone (Asia/Ho_Chi_Minh → Hà Nội) |
+| `CityTest` | 2 | nearest preset within 60 km (Cầu Giấy → Hà Nội), none far away; haversine distance Hà Nội–TP.HCM ≈ 1140 km |
 | `HttpPollingSensorSourceTest` | 1 | `since` cursor advances; HTTP 500 → `Error` update |
 | `DemoSensorSourceTest` | 2 | 5 samples per 200 ms batch, plausible bpm; PPG peak at systole |
 | `EnvironmentRepositoryTest` | 4 | weather + air merged; 10-minute cache; changing city bypasses cache; failure keeps last snapshot |
 | `MeasureViewModelTest` | 7 | CONNECTING→MEASURING; progress pauses without a finger; completes after 30 s and saves with environment snapshot; HTTP tolerates 2 errors, offline on 3rd; WS offline at once; "Use demo"; out-of-range bpm not recorded |
 | `EditSessionViewModelTest` | 3 | errors hidden until the field is touched, invalid save blocked; manual create; editing a sensor session widens min/max and keeps samples |
-| `HistoryGroupingTest` | 4 | day headers (Today/Yesterday/date), filter chips, search by note/tag/bpm, zone colour per row |
+| `HistoryGroupingTest` | 5 | day headers (Today/Yesterday/date), filter chips, search by note/tag/bpm, search matches the translated tag label, zone colour per row |
 | `AirTipTest` | 2 | suggests the cleanest upcoming hour only when it is better than now |
 
 ## Instrumented tests (8)
@@ -75,6 +76,8 @@ The testing pyramid follows the architecture:
 | M8 | Flight mode, open Air tab | cached snapshot or error with Retry; app does not crash | |
 | M9 | Rotate / dark-mode toggle during measure | session continues (ViewModel survives configuration change) | |
 | M10 | TalkBack on Home and History | every icon button reads a content description; touch targets ≥ 48 dp | |
+| M11 | Settings → Language → English, then Tiếng Việt | whole UI switches at once without restart loss; choice survives app restart | ✅ emulator |
+| M12 | Settings → "Use my location", allow once | city becomes "<district>, <province> (current location)"; Home weather/AQI for that place | ✅ emulator (Cầu Giấy, Hà Nội) |
 
 ## Bugs found by testing
 

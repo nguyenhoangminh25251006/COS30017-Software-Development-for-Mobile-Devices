@@ -19,8 +19,9 @@ PulseSense is an Android app (Kotlin, XML Views, **no Jetpack Compose**). It rec
 | Concurrency | Coroutines on `Dispatchers.IO`, `callbackFlow` (WebSocket), `combine` + `debounce` (History), parallel `async` weather + air calls with `Mutex`-guarded cache, `repeatOnLifecycle` |
 | Networking / APIs | ESP32 HTTP (`/api/live`, `/api/info`) + WebSocket (port 81) via OkHttp. Open-Meteo Forecast + Air-Quality via Retrofit/Gson (no key) |
 | Custom views | `PulseRingView`, `WaveformView`, `GaugeView`, `BarChartView`, `LineChartView` (Canvas) |
-| Testing | 57 JVM unit tests + 8 instrumented tests (Room DAO, Espresso UI flows). See [docs/TEST_PLAN.md](docs/TEST_PLAN.md) |
+| Testing | 61 JVM unit tests + 8 instrumented tests (Room DAO, Espresso UI flows). See [docs/TEST_PLAN.md](docs/TEST_PLAN.md) |
 | Investigation | HTTP polling vs WebSocket push. See [docs/INVESTIGATION.md](docs/INVESTIGATION.md); built-in `LinkMeter` logs to `PulseLink` |
+| Localisation & location | Vietnamese + English UI (`values-vi/`), in-app language switch (per-app locales, `AppCompatDelegate.setApplicationLocales`), domain text as `UiText` resources so ViewModels stay locale-free. Weather/air by device location (COARSE only, platform `LocationManager` + Geocoder), Vietnam-first city presets, default city chosen from the time zone |
 | Robustness | Offline state with Retry / Demo sensor, input validation, HTTP back-off, sensor/finger detection, environment cache |
 
 ## Hardware

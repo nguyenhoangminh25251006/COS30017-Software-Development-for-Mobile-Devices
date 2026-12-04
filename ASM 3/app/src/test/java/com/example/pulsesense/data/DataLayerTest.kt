@@ -1,5 +1,7 @@
 package com.example.pulsesense.data
 
+import org.junit.Assert.assertFalse
+import com.example.pulsesense.data.repository.AppSettings
 import com.example.pulsesense.data.local.Converters
 import com.example.pulsesense.data.remote.City
 import com.example.pulsesense.data.repository.DeviceRepository
@@ -107,18 +109,27 @@ class DeviceRepositoryTest {
 class SettingsRepositoryTest {
     @Test fun `persists and restores settings`() {
         val prefs = InMemoryPrefs()
-        SettingsRepository(prefs).update { it.copy(deviceAddress = "10.0.0.7", age = 35, transport = Transport.WEBSOCKET, cityIndex = 3) }
+        SettingsRepository(prefs).update {
+            it.copy(deviceAddress = "10.0.0.7", age = 35, transport = Transport.WEBSOCKET, city = City("Cầu Giấy, Hà Nội", 21.03, 105.79, fromDevice = true))
+        }
         val restored = SettingsRepository(prefs).current
         assertEquals("10.0.0.7", restored.deviceAddress)
         assertEquals(35, restored.age)
         assertEquals(Transport.WEBSOCKET, restored.transport)
-        assertEquals("Hà Nội", restored.city.name)
+        assertEquals(City("Cầu Giấy, Hà Nội", 21.03, 105.79, fromDevice = true), restored.city)
     }
 
-    @Test fun `out of range city index falls back to first preset`() {
+    @Test fun `corrupt stored coordinates fall back to default city`() {
         val prefs = InMemoryPrefs()
-        SettingsRepository(prefs).update { it.copy(cityIndex = 99) }
-        assertEquals(City.PRESETS.first(), SettingsRepository(prefs).current.city)
+        SettingsRepository(prefs).update { it.copy(city = City("Nowhere", 999.0, 0.0)) }
+        assertEquals(AppSettings().city, SettingsRepository(prefs).current.city)
+    }
+
+    @Test fun `default city follows the device time zone`() {
+        assertEquals("Hà Nội", City.defaultFor("Asia/Ho_Chi_Minh").name)
+        assertEquals("Hawthorn, VIC", City.defaultFor("Australia/Melbourne").name)
+        assertEquals("Sydney", City.defaultFor("Australia/Sydney").name)
+        assertEquals(City.PRESETS.first(), City.defaultFor("Europe/London"))
     }
 }
 
@@ -168,7 +179,8 @@ class EnvironmentRepositoryTest {
         assertEquals(24.0, snap.temperatureC, 0.0)
         assertEquals(42, snap.aqi)
         assertEquals(3, snap.hourly.size)
-        assertEquals("Now", snap.hourly[0].hourLabel)
+        assertTrue(snap.hourly[0].isNow)
+        assertFalse(snap.hourly[1].isNow)
         assertEquals("19", snap.hourly[1].hourLabel)
         assertEquals(30, snap.hourly[1].aqi)
         assertNotNull(repo.latest.first())
@@ -206,5 +218,18 @@ class EnvironmentRepositoryTest {
         val r = repo.refresh(city, force = true)
         assertTrue(r.isFailure)
         assertEquals(42, repo.latest.value!!.aqi)
+    }
+}
+
+class CityTest {
+    @Test fun `nearest preset within 60 km names a GPS fix`() {
+        assertEquals("Hà Nội", City.nearestPreset(21.0362, 105.7938)!!.name) // Cầu Giấy ≈ 7 km
+        assertEquals("TP. Hồ Chí Minh", City.nearestPreset(10.85, 106.77)!!.name) // Thủ Đức
+        assertNull(City.nearestPreset(48.85, 2.35)) // Paris: no preset nearby
+    }
+
+    @Test fun `haversine distance is about right`() {
+        val km = City.distanceKm(21.0285, 105.8542, 10.8231, 106.6297) // Hà Nội → TP.HCM ≈ 1,140 km
+        assertTrue(km in 1100.0..1180.0)
     }
 }

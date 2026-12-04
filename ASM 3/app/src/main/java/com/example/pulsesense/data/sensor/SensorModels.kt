@@ -1,5 +1,7 @@
 package com.example.pulsesense.data.sensor
 
+import androidx.annotation.StringRes
+import com.example.pulsesense.R
 import com.google.gson.Gson
 import com.google.gson.JsonSyntaxException
 import com.google.gson.annotations.SerializedName
@@ -34,7 +36,11 @@ sealed interface SensorUpdate {
     data class Error(val message: String) : SensorUpdate
 }
 
-enum class Transport(val label: String) { HTTP_POLLING("HTTP polling"), WEBSOCKET("WebSocket"), DEMO("Demo") }
+enum class Transport(@StringRes val labelRes: Int) {
+    HTTP_POLLING(R.string.transport_http),
+    WEBSOCKET(R.string.transport_ws),
+    DEMO(R.string.transport_demo),
+}
 
 /**
  * Nguồn dữ liệu cảm biến. Flow là "cold": bắt đầu kết nối khi được collect,

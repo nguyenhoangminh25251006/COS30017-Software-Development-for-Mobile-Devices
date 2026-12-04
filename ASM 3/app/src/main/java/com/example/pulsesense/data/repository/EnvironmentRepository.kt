@@ -53,7 +53,8 @@ class EnvironmentRepository(
         val times = weather.hourly?.time.orEmpty()
         val hourly = times.indices.map { i ->
             HourForecast(
-                hourLabel = if (i == 0) "Now" else times[i].substringAfter('T').take(2),
+                hourLabel = times[i].substringAfter('T').take(2),
+                isNow = i == 0,
                 temperatureC = weather.hourly?.temperature?.getOrNull(i),
                 weatherCode = weather.hourly?.weatherCode?.getOrNull(i) ?: 0,
                 aqi = air.hourly?.aqi?.getOrNull(i),

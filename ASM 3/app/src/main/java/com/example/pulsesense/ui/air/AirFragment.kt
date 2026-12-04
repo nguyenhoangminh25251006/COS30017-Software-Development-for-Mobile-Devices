@@ -1,5 +1,6 @@
 package com.example.pulsesense.ui.air
 
+import com.example.pulsesense.ui.common.text
 import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
@@ -54,15 +55,15 @@ class AirFragment : Fragment(R.layout.fragment_air) {
             binding.emptyState.isVisible = false
             val env = ui.env
             val ctx = requireContext()
-            binding.txtLocation.text = getString(R.string.updated_at, env.locationName, Formatters.relative(env.fetchedAt))
+            binding.txtLocation.text = getString(R.string.updated_at, env.locationName, Formatters.relative(ctx, env.fetchedAt))
             val level = env.aqiLevel
             binding.txtAqi.text = env.aqi?.toString() ?: "—"
-            binding.txtAqiLevel.text = level?.label ?: "—"
+            binding.txtAqiLevel.text = level?.let { getString(it.labelRes) } ?: "—"
             level?.let { binding.txtAqiLevel.setTextColor(ctx.color(it.colorRes())) }
             binding.gauge.setValue((env.aqi ?: 0).toFloat())
-            binding.gauge.contentDescription = getString(R.string.cd_aqi_gauge, env.aqi ?: 0, level?.label ?: "")
+            binding.gauge.contentDescription = getString(R.string.cd_aqi_gauge, env.aqi ?: 0, level?.let { getString(it.labelRes) } ?: "")
             binding.txtWeather.text = getString(
-                R.string.weather_line, env.temperatureC.toInt(), env.condition,
+                R.string.weather_line, env.temperatureC.toInt(), getString(env.conditionRes),
                 env.feelsLikeC?.toInt() ?: env.temperatureC.toInt(), env.windKmh?.toInt() ?: 0,
             )
 
@@ -73,7 +74,7 @@ class AirFragment : Fragment(R.layout.fragment_air) {
             bindPollutant(binding.valNo2, binding.barNo2, env.no2, 25.0)
 
             adapter.submitList(env.hourly)
-            binding.txtTip.text = ui.tip
+            binding.txtTip.text = ctx.text(ui.tip)
         }
     }
 

@@ -1,10 +1,12 @@
 package com.example.pulsesense.ui.history
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.pulsesense.R
 import com.example.pulsesense.data.local.SessionEntity
 import com.example.pulsesense.data.repository.SessionRepository
 import com.example.pulsesense.data.repository.SettingsRepository
@@ -25,8 +27,9 @@ import kotlinx.coroutines.launch
 sealed interface HistoryItem {
     val key: String
 
-    data class Header(val label: String) : HistoryItem {
-        override val key = "h_$label"
+    /** [daysAgo] 0 = hôm nay, 1 = hôm qua; Adapter định dạng theo ngôn ngữ đang dùng. */
+    data class Header(val dayStart: Long, val daysAgo: Long) : HistoryItem {
+        override val key = "h_$dayStart"
     }
 
     data class Row(val session: SessionEntity, val zone: HeartZone) : HistoryItem {
@@ -34,7 +37,13 @@ sealed interface HistoryItem {
     }
 }
 
-enum class HistoryFilter(val label: String) { ALL("All"), RESTING("Resting"), EXERCISE("Exercise"), MANUAL("Manual"), THIS_WEEK("This week") }
+enum class HistoryFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.filter_all),
+    RESTING(R.string.tag_resting),
+    EXERCISE(R.string.tag_exercise),
+    MANUAL(R.string.filter_manual),
+    THIS_WEEK(R.string.filter_this_week),
+}
 
 /** Hàm thuần: lọc + nhóm theo ngày. Tách khỏi ViewModel để unit test dễ. */
 object HistoryGrouping {
@@ -44,6 +53,8 @@ object HistoryGrouping {
         query: String,
         age: Int,
         now: Long = System.currentTimeMillis(),
+        /** Nhãn tag theo ngôn ngữ hiện tại, để tìm "tập luyện" cũng ra phiên Exercise. */
+        tagLabel: (ActivityTag) -> String = { it.name.replace('_', ' ') },
     ): List<HistoryItem> {
         val q = query.trim().lowercase()
         val weekStart = Formatters.startOfDay(now) - 6 * Formatters.DAY_MS
@@ -55,17 +66,18 @@ object HistoryGrouping {
                 HistoryFilter.MANUAL -> s.source == SessionSource.MANUAL
                 HistoryFilter.THIS_WEEK -> s.startedAt >= weekStart
             }
-            val passQuery = q.isEmpty() || s.note.lowercase().contains(q) || s.activity.label.lowercase().contains(q) ||
+            val passQuery = q.isEmpty() || s.note.lowercase().contains(q) || tagLabel(s.activity).lowercase().contains(q) ||
+                s.activity.name.replace('_', ' ').lowercase().contains(q) ||
                 s.avgBpm.toString() == q
             passFilter && passQuery
         }
         val out = ArrayList<HistoryItem>(filtered.size + 8)
-        var lastHeader: String? = null
+        var lastDay: Long? = null
         for (s in filtered.sortedByDescending { it.startedAt }) {
-            val header = Formatters.dayHeader(s.startedAt, now)
-            if (header != lastHeader) {
-                out += HistoryItem.Header(header)
-                lastHeader = header
+            val day = Formatters.startOfDay(s.startedAt)
+            if (day != lastDay) {
+                out += HistoryItem.Header(day, Formatters.daysAgo(s.startedAt, now))
+                lastDay = day
             }
             out += HistoryItem.Row(s, HeartZone.classify(s.avgBpm, age))
         }
@@ -82,6 +94,7 @@ object HistoryGrouping {
 class HistoryViewModel(
     private val repository: SessionRepository,
     private val settings: SettingsRepository,
+    private val tagLabel: (ActivityTag) -> String = { it.name },
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(HistoryFilter.ALL)
@@ -90,7 +103,7 @@ class HistoryViewModel(
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     val items: LiveData<List<HistoryItem>> = combine(
         repository.observeAll(), filter, query.debounce(250), settings.settings,
-    ) { sessions, f, q, s -> HistoryGrouping.build(sessions, f, q, s.age) }
+    ) { sessions, f, q, s -> HistoryGrouping.build(sessions, f, q, s.age, tagLabel = tagLabel) }
         .flowOn(Dispatchers.Default)
         .asLiveData()
 

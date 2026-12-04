@@ -1,5 +1,7 @@
 package com.example.pulsesense.domain
 
+import com.example.pulsesense.R
+
 /**
  * Kết hợp nhịp tim gần nhất với thời tiết + chất lượng không khí để đưa ra
  * một câu gợi ý ngắn. Đây là điểm "mobile" của app: dữ liệu cảm biến cá nhân
@@ -17,35 +19,35 @@ object HealthAdvisor {
         val uvIndex: Double? = null,
     )
 
-    fun advise(input: Input): String {
+    fun advise(input: Input): UiText {
         val aqiLevel = input.aqi?.let(AqiLevel::of)
         val temp = input.temperatureC
 
         // Ưu tiên cảnh báo an toàn trước
         if (aqiLevel != null && aqiLevel >= AqiLevel.POOR) {
-            return "Air quality is ${aqiLevel.label.lowercase()} (AQI ${input.aqi}). Prefer indoor activity today."
+            return UiText(R.string.advice_poor_air, UiText(aqiLevel.labelRes).inSentence(), input.aqi!!)
         }
         if (temp != null && temp >= 35) {
-            return "It's ${temp.toInt()}°C outside — heat raises heart rate. Hydrate and avoid hard exercise."
+            return UiText(R.string.advice_heat, temp.toInt())
         }
         if (input.zone == HeartZone.HARD || input.zone == HeartZone.PEAK) {
-            return "Your last reading (${input.latestBpm} bpm) was high. Rest for a few minutes and measure again."
+            return UiText(R.string.advice_high_hr, input.latestBpm ?: 0)
         }
         if (input.zone == HeartZone.LOW) {
-            return "Your last reading was below 60 bpm. Normal for athletes — see a doctor if you feel dizzy."
+            return UiText(R.string.advice_low_hr)
         }
         if (temp != null && temp <= 5) {
-            return "Cold air (${temp.toInt()}°C) narrows blood vessels. Warm up indoors before going out."
+            return UiText(R.string.advice_cold, temp.toInt())
         }
         if ((input.uvIndex ?: 0.0) >= 8) {
-            return "UV is very high. If you walk outside, go early morning or late afternoon."
+            return UiText(R.string.advice_uv)
         }
         if (aqiLevel == AqiLevel.MODERATE) {
-            return "Air is moderate. Light outdoor activity is fine; skip long runs if you are sensitive."
+            return UiText(R.string.advice_moderate_air)
         }
         if (aqiLevel != null) {
-            return "Air is ${aqiLevel.label.lowercase()} — a good time for a light outdoor walk."
+            return UiText(R.string.advice_good_air, UiText(aqiLevel.labelRes).inSentence())
         }
-        return "Measure your heart rate at the same time each day for the most useful trends."
+        return UiText(R.string.advice_habit)
     }
 }

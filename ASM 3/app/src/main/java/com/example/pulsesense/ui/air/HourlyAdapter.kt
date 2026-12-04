@@ -20,13 +20,13 @@ class HourlyAdapter : ListAdapter<HourForecast, HourlyAdapter.VH>(Diff) {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         VH(ItemHourBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
-    override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(getItem(position), position == 0)
+    override fun onBindViewHolder(holder: VH, position: Int) = holder.bind(getItem(position), getItem(position).isNow)
 
     class VH(private val b: ItemHourBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(h: HourForecast, isNow: Boolean) {
             val ctx = b.root.context
             b.root.setBackgroundResource(if (isNow) R.drawable.bg_card_selected else R.drawable.bg_card_small)
-            b.txtHour.text = h.hourLabel
+            b.txtHour.text = if (isNow) ctx.getString(R.string.hour_now) else h.hourLabel
             b.txtHour.setTextColor(ctx.color(if (isNow) R.color.ps_teal else R.color.ps_text_sub))
             val sunny = WeatherCode.isSunny(h.weatherCode)
             b.imgWeather.setImageResource(if (sunny) R.drawable.ic_sun else R.drawable.ic_cloud)
@@ -35,7 +35,7 @@ class HourlyAdapter : ListAdapter<HourForecast, HourlyAdapter.VH>(Diff) {
             b.txtAqi.text = h.aqi?.toString() ?: "—"
             h.aqi?.let { b.dotAqi.backgroundTintList = ColorStateList.valueOf(ctx.color(AqiLevel.of(it).colorRes())) }
             b.root.contentDescription = ctx.getString(
-                R.string.cd_hour, h.hourLabel, b.txtTemp.text, WeatherCode.describe(h.weatherCode), b.txtAqi.text,
+                R.string.cd_hour, b.txtHour.text, b.txtTemp.text, ctx.getString(WeatherCode.describe(h.weatherCode)), b.txtAqi.text,
             )
         }
     }

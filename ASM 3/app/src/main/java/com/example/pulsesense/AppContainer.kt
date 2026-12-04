@@ -5,6 +5,7 @@ import com.example.pulsesense.data.local.AppDatabase
 import com.example.pulsesense.data.remote.AirQualityApi
 import com.example.pulsesense.data.remote.ForecastApi
 import com.example.pulsesense.data.repository.DeviceRepository
+import com.example.pulsesense.data.repository.LocationRepository
 import com.example.pulsesense.data.repository.EnvironmentRepository
 import com.example.pulsesense.data.repository.RoomSessionRepository
 import com.example.pulsesense.data.repository.SessionRepository
@@ -53,4 +54,6 @@ class AppContainer(context: Context) {
     )
 
     val deviceRepository = DeviceRepository(sensorClient, settingsRepository)
+
+    val locationRepository = LocationRepository(context.applicationContext)
 }

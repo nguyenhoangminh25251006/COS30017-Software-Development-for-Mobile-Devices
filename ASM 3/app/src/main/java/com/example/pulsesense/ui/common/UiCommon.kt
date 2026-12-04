@@ -15,6 +15,7 @@ import com.example.pulsesense.PulseSenseApp
 import com.example.pulsesense.R
 import com.example.pulsesense.domain.AqiLevel
 import com.example.pulsesense.domain.HeartZone
+import com.example.pulsesense.domain.UiText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -68,6 +69,8 @@ fun AqiLevel.colorRes(): Int = when (this) {
 
 fun Context.color(@ColorRes id: Int) = ContextCompat.getColor(this, id)
 
+fun Context.text(t: UiText): String = t.resolve(this)
+
 object Formatters {
     private fun fmt(pattern: String) = SimpleDateFormat(pattern, Locale.getDefault())
 
@@ -75,24 +78,24 @@ object Formatters {
     fun date(ts: Long): String = fmt("dd MMM yyyy").format(Date(ts))
     fun dateTime(ts: Long): String = fmt("EEE d MMM · HH:mm").format(Date(ts))
 
-    /** "Today" / "Yesterday" / "Mon 7 Dec" – tiêu đề nhóm trong History. */
-    fun dayHeader(ts: Long, now: Long = System.currentTimeMillis()): String {
-        val day = startOfDay(ts)
-        val today = startOfDay(now)
-        return when ((today - day) / DAY_MS) {
-            0L -> "Today"
-            1L -> "Yesterday"
+    /** Số ngày lịch giữa [ts] và [now] (0 = hôm nay) – logic thuần, test được. */
+    fun daysAgo(ts: Long, now: Long = System.currentTimeMillis()): Long = (startOfDay(now) - startOfDay(ts)) / DAY_MS
+
+    /** "Hôm nay" / "Hôm qua" / "T2, 7 thg 12" – tiêu đề nhóm trong History. */
+    fun dayHeader(context: Context, ts: Long, now: Long = System.currentTimeMillis()): String =
+        when (daysAgo(ts, now)) {
+            0L -> context.getString(R.string.day_today)
+            1L -> context.getString(R.string.day_yesterday)
             else -> fmt("EEE d MMM").format(Date(ts))
         }
-    }
 
-    fun relative(ts: Long, now: Long = System.currentTimeMillis()): String {
+    fun relative(context: Context, ts: Long, now: Long = System.currentTimeMillis()): String {
         val mins = (now - ts) / 60_000
         return when {
-            mins < 1 -> "just now"
-            mins < 60 -> "$mins min ago"
-            mins < 24 * 60 -> "${mins / 60} h ago"
-            else -> "${mins / (24 * 60)} d ago"
+            mins < 1 -> context.getString(R.string.rel_now)
+            mins < 60 -> context.getString(R.string.rel_min, mins)
+            mins < 24 * 60 -> context.getString(R.string.rel_hour, mins / 60)
+            else -> context.getString(R.string.rel_day, mins / (24 * 60))
         }
     }
 

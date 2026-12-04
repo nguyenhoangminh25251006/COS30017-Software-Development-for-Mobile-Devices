@@ -55,7 +55,7 @@ class SessionDetailFragment : Fragment(R.layout.fragment_session_detail) {
 
         binding.txtDate.text = Formatters.dateTime(s.startedAt)
         binding.txtAvg.text = s.avgBpm.toString()
-        binding.chipZone.text = ui.zone.label
+        binding.chipZone.setText(ui.zone.labelRes)
         binding.chipZone.setTextColor(zoneColor)
         binding.chipZone.chipStrokeColor = ColorStateList.valueOf(zoneColor)
 
@@ -81,11 +81,11 @@ class SessionDetailFragment : Fragment(R.layout.fragment_session_detail) {
             binding.valPm25.text = s.pm25?.let { "%.1f".format(it) } ?: "—"
         }
 
-        binding.chipTag.text = s.activity.label
+        binding.chipTag.setText(s.activity.labelRes)
         binding.txtNote.text = s.note.ifBlank { getString(R.string.note_empty) }
         binding.txtSource.text = when (s.source) {
             SessionSource.MANUAL -> getString(R.string.source_manual)
-            else -> getString(R.string.source_sensor, s.source.label, s.samples.size)
+            else -> getString(R.string.source_sensor, getString(s.source.labelRes), s.samples.size)
         }
     }
 

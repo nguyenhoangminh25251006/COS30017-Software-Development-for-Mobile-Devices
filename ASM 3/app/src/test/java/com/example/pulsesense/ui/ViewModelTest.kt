@@ -1,5 +1,7 @@
 package com.example.pulsesense.ui
 
+import com.example.pulsesense.domain.UiText
+import com.example.pulsesense.R
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.pulsesense.data.remote.City
 import com.example.pulsesense.data.repository.DeviceRepository
@@ -158,7 +160,7 @@ class EditSessionViewModelTest : MainDispatcherTest() {
         assertFalse(vm.canSave.value!!)
         assertNull(vm.errors.value!!.bpmError)
         vm.update { it.copy(bpm = "300") }
-        assertEquals("Enter a value between 30 and 220 bpm", vm.errors.value!!.bpmError)
+        assertEquals(UiText(R.string.err_bpm_range, 30, 220), vm.errors.value!!.bpmError)
         vm.save()
         assertTrue(repo.data.value.isEmpty())
     }
@@ -205,9 +207,9 @@ class HistoryGroupingTest {
 
     @Test fun `groups by day with headers`() {
         val items = HistoryGrouping.build(sessions, HistoryFilter.ALL, "", 21, now)
-        assertEquals("Today", (items[0] as HistoryItem.Header).label)
+        assertEquals(0L, (items[0] as HistoryItem.Header).daysAgo) // "Hôm nay" / "Today"
         assertEquals(1L, (items[1] as HistoryItem.Row).session.id)
-        assertEquals("Yesterday", (items[3] as HistoryItem.Header).label)
+        assertEquals(1L, (items[3] as HistoryItem.Header).daysAgo)
         assertEquals(7, items.size) // 3 headers + 4 rows
     }
 
@@ -218,6 +220,13 @@ class HistoryGroupingTest {
         assertEquals(listOf(2L), ids(HistoryFilter.EXERCISE))
         assertEquals(listOf(3L), ids(HistoryFilter.MANUAL))
         assertEquals(listOf(1L, 2L, 3L), ids(HistoryFilter.THIS_WEEK))
+    }
+
+    @Test fun `search matches the translated tag label`() {
+        val vi = mapOf(ActivityTag.EXERCISE to "Tập luyện", ActivityTag.RESTING to "Nghỉ ngơi")
+        val ids = HistoryGrouping.build(sessions, HistoryFilter.ALL, "tập", 21, now, tagLabel = { vi[it] ?: it.name })
+            .filterIsInstance<HistoryItem.Row>().map { it.session.id }
+        assertEquals(listOf(2L), ids)
     }
 
     @Test fun `search matches note tag or bpm`() {
@@ -241,12 +250,13 @@ class AirTipTest {
         val repo = EnvironmentRepository(FakeForecastApi(), FakeAirApi(aqi = 45, hourly = listOf(45, 20, 50)))
         val env = repo.refresh(City.PRESETS.first()).getOrThrow()
         val tip = AirViewModel.tipFor(env, 75, HeartZone.NORMAL)
-        assertTrue(tip, tip.contains("around 19:00 (AQI 20)"))
+        assertEquals(R.string.tip_cleanest_hour, tip.res)
+        assertEquals(listOf("19", 20), tip.args.drop(1))
     }
 
     @Test fun `no extra hint when now is already cleanest`() = runBlocking {
         val repo = EnvironmentRepository(FakeForecastApi(), FakeAirApi(aqi = 15, hourly = listOf(15, 20, 25)))
         val env = repo.refresh(City.PRESETS.first()).getOrThrow()
-        assertFalse(AirViewModel.tipFor(env, 75, HeartZone.NORMAL).contains("Cleanest"))
+        assertFalse(AirViewModel.tipFor(env, 75, HeartZone.NORMAL).res == R.string.tip_cleanest_hour)
     }
 }

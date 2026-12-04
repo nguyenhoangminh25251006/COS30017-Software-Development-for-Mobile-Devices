@@ -1,5 +1,7 @@
 package com.example.pulsesense.domain
 
+import androidx.annotation.StringRes
+import com.example.pulsesense.R
 import kotlin.math.roundToInt
 
 /**
@@ -9,13 +11,13 @@ import kotlin.math.roundToInt
  * các vùng gắng sức tính theo % nhịp tối đa ước lượng bằng công thức Tanaka
  * (208 − 0.7 × tuổi), chính xác hơn công thức 220 − tuổi ở người trẻ.
  */
-enum class HeartZone(val label: String) {
-    LOW("Low"),
-    NORMAL("Normal"),
-    LIGHT("Light"),
-    MODERATE("Moderate"),
-    HARD("Hard"),
-    PEAK("Peak");
+enum class HeartZone(@StringRes val labelRes: Int) {
+    LOW(R.string.zone_low),
+    NORMAL(R.string.zone_normal),
+    LIGHT(R.string.zone_light),
+    MODERATE(R.string.zone_moderate),
+    HARD(R.string.zone_hard),
+    PEAK(R.string.zone_peak);
 
     companion object {
         /** Nhịp tối đa ước lượng (Tanaka et al., 2001). */

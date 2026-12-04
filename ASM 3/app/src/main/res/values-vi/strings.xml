@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bản dịch Tiếng Việt. Thuật ngữ y khoa theo cách dùng phổ biến (nhịp tim, SpO₂, vùng nhịp tim). -->
+<resources>
+    <!-- Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_history">Lịch sử</string>
+    <string name="nav_measure">Đo</string>
+    <string name="nav_air">Không khí</string>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="title_session">Phiên đo</string>
+    <string name="title_add_reading">Thêm số đo</string>
+    <string name="title_edit_reading">Sửa số đo</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">Chào buổi sáng</string>
+    <string name="greeting_afternoon">Chào buổi chiều</string>
+    <string name="greeting_evening">Chào buổi tối</string>
+    <string name="home_title">Nhịp tim hôm nay</string>
+    <string name="device_checking">Đang kiểm tra…</string>
+    <string name="device_online">ESP32 đã kết nối</string>
+    <string name="device_offline">Mất kết nối cảm biến</string>
+    <string name="device_demo">Cảm biến demo</string>
+    <string name="no_readings">Chưa có số đo</string>
+    <string name="tap_measure_hint">Chạm nút trái tim để đo lần đầu</string>
+    <string name="last_reading">Lần đo gần nhất · %1$s · %2$s</string>
+    <string name="zone_info">Nhịp tim lúc nghỉ 60–100 bpm được xem là bình thường ở người lớn (Hiệp hội Tim mạch Hoa Kỳ). Các vùng gắng sức dựa trên nhịp tối đa theo tuổi trong phần Cài đặt.</string>
+    <string name="section_today">Hôm nay</string>
+    <string name="recent_sessions">Các phiên gần đây</string>
+    <string name="env_location_now">%1$s · hiện tại</string>
+    <string name="env_loading">Đang tải thời tiết…</string>
+    <string name="env_error">Không tải được thời tiết &amp; chất lượng không khí</string>
+    <string name="env_refresh_failed">Làm mới thất bại — đang hiển thị dữ liệu đã lưu</string>
+    <string name="temp_value">%1$d°</string>
+    <string name="aqi_label">AQI · %1$s</string>
+
+    <!-- Measure -->
+    <string name="unit_bpm">bpm</string>
+    <string name="measure_hint">Giữ ngón tay trên cảm biến\nđể kết quả chính xác</string>
+    <string name="status_connecting">Đang kết nối…</string>
+    <string name="status_detecting">Đang dò mạch…</string>
+    <string name="status_place_finger">Đặt ngón tay lên</string>
+    <string name="status_no_signal">Không có tín hiệu</string>
+    <string name="status_offline">Ngoại tuyến</string>
+    <string name="status_live_transport">Trực tiếp · %1$s</string>
+    <string name="spo2_value">SpO₂ %1$d%%</string>
+    <string name="spo2_empty">SpO₂ —</string>
+    <string name="signal_good">Tín hiệu tốt</string>
+    <string name="signal_no_finger">Chưa có ngón tay</string>
+    <string name="measuring_pct">Đang đo… (%1$d%%)</string>
+    <string name="paused_pct">Tạm dừng (%1$d%%) — đã nhấc ngón tay</string>
+    <string name="measure_done">Xong</string>
+    <string name="offline_title">Không kết nối được cảm biến</string>
+    <string name="offline_detail">%1$s không phản hồi.\nKiểm tra ESP32 và điện thoại có cùng mạng Wi-Fi không.\n(%2$s)</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_use_demo">Dùng demo</string>
+    <string name="action_check_settings">Kiểm tra cài đặt cảm biến</string>
+
+    <!-- Save sheet -->
+    <string name="sheet_title">Đo xong</string>
+    <string name="sheet_subtitle">%1$d giây · %2$d mẫu</string>
+    <string name="question_activity">Bạn đang làm gì?</string>
+    <string name="hint_note_optional">Ghi chú (không bắt buộc)</string>
+    <string name="sheet_env">Lưu kèm %1$d°C · độ ẩm %2$d%%%3$s</string>
+    <string name="sheet_env_missing">Chưa có dữ liệu thời tiết — phiên đo sẽ được lưu không kèm thời tiết</string>
+    <string name="action_discard">Bỏ</string>
+    <string name="action_save_session">Lưu phiên đo</string>
+
+    <!-- History -->
+    <string name="hint_search">Tìm theo ghi chú hoặc hoạt động</string>
+    <string name="sheet_link">%1$s · %2$d gói · %3$.1f KB · p95 %4$d ms · mất %5$.1f%%</string>
+    <string name="history_summary_one">%1$d phiên · TB %2$d bpm</string>
+    <string name="history_summary_other">%1$d phiên · TB %2$d bpm</string>
+    <string name="empty_history_title">Chưa có gì ở đây</string>
+    <string name="empty_history_body">Đo bằng cảm biến hoặc chạm + để nhập\nsố đo từ thiết bị khác.</string>
+    <string name="session_deleted">Đã xoá phiên đo</string>
+    <string name="action_undo">Hoàn tác</string>
+
+    <!-- Detail -->
+    <string name="bpm_avg">bpm TB</string>
+    <string name="chart_manual">Nhập tay — không có biểu đồ mẫu</string>
+    <string name="zero_seconds">0 giây</string>
+    <string name="seconds_short">%1$d giây</string>
+    <string name="env_at_measurement">Môi trường lúc đo</string>
+    <string name="env_source">Open-Meteo · %1$s</string>
+    <string name="label_note">Ghi chú</string>
+    <string name="note_empty">Không có ghi chú.</string>
+    <string name="source_manual">Nguồn: nhập tay</string>
+    <string name="source_sensor">Nguồn: %1$s · %2$d mẫu</string>
+    <string name="dialog_delete_title">Xoá phiên đo này?</string>
+    <string name="dialog_delete_body">Số đo này sẽ bị xoá khỏi lịch sử và không thể khôi phục.</string>
+    <string name="action_cancel">Huỷ</string>
+    <string name="action_delete">Xoá</string>
+
+    <!-- Labels -->
+    <string name="label_min">Thấp nhất</string>
+    <string name="label_max">Cao nhất</string>
+    <string name="label_average">Trung bình</string>
+    <string name="label_spo2">SpO₂</string>
+    <string name="label_temp">Nhiệt độ</string>
+    <string name="label_humidity">Độ ẩm</string>
+    <string name="label_aqi">AQI</string>
+    <string name="label_pm25">PM2.5</string>
+    <string name="label_pm10">PM10</string>
+    <string name="label_o3">O₃</string>
+    <string name="label_no2">NO₂</string>
+    <string name="label_date">Ngày</string>
+    <string name="label_time">Giờ</string>
+    <string name="label_activity">Hoạt động</string>
+
+    <!-- Edit -->
+    <string name="add_intro">Ghi lại số đo từ thiết bị khác (ví dụ đồng hồ thông minh hoặc máy đo huyết áp).</string>
+    <string name="edit_intro">Sửa số đo hoặc thêm ngữ cảnh. Dữ liệu mẫu từ cảm biến được giữ nguyên.</string>
+    <string name="hint_bpm">Nhịp tim *</string>
+    <string name="hint_spo2">SpO₂ (không bắt buộc)</string>
+    <string name="action_save_reading">Lưu số đo</string>
+    <string name="save_hint">Nút Lưu bật khi mọi ô bắt buộc đều hợp lệ</string>
+
+    <!-- Air -->
+    <string name="air_title">Không khí &amp; Thời tiết</string>
+    <string name="updated_at">%1$s · cập nhật %2$s</string>
+    <string name="european_aqi">AQI chuẩn châu Âu</string>
+    <string name="weather_line">%1$d°C %2$s · cảm giác %3$d° · gió %4$d km/h</string>
+    <string name="next_12_hours">12 giờ tới</string>
+    <string name="heart_smart_tip">Gợi ý cho tim</string>
+    <string name="pull_to_retry">Kiểm tra kết nối Internet rồi kéo xuống để thử lại.</string>
+    <string name="attribution">Dữ liệu thời tiết &amp; không khí: Open-Meteo.com (CC BY 4.0)</string>
+
+    <!-- Settings -->
+    <string name="section_sensor">Cảm biến (ESP32 + MAX30102)</string>
+    <string name="section_profile">Hồ sơ</string>
+    <string name="section_location">Vị trí lấy thời tiết &amp; không khí</string>
+    <string name="hint_device_address">Địa chỉ thiết bị</string>
+    <string name="helper_device_address">IP hiện trong Serial Monitor của ESP32, hoặc pulsesense.local</string>
+    <string name="action_test_connection">Kiểm tra kết nối</string>
+    <string name="test_ok">✓ %1$s</string>
+    <string name="test_failed">✕ %1$s</string>
+    <string name="label_transport">Kiểu truyền</string>
+    <string name="transport_http">HTTP poll</string>
+    <string name="transport_ws">WebSocket</string>
+    <string name="label_demo_mode">Cảm biến demo (không cần phần cứng)</string>
+    <string name="helper_demo_mode">Tín hiệu PPG giả lập để thử nghiệm và trình diễn</string>
+    <string name="label_age">Tuổi</string>
+    <string name="age_years">%1$d tuổi</string>
+    <string name="label_max_hr">Nhịp tim tối đa ước tính</string>
+    <string name="max_hr_value">%1$d bpm (Tanaka)</string>
+    <string name="label_city">Thành phố</string>
+    <string name="action_delete_all">Xoá tất cả phiên đo</string>
+    <string name="dialog_delete_all_title">Xoá tất cả phiên đo?</string>
+    <string name="dialog_delete_all_body">Mọi số đo đã lưu sẽ bị xoá vĩnh viễn khỏi điện thoại này.</string>
+    <string name="about_line">PulseSense 1.0 · COS30017 Assignment 3</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Quay lại</string>
+    <string name="cd_close">Đóng</string>
+    <string name="cd_edit">Sửa phiên đo</string>
+    <string name="cd_delete">Xoá phiên đo</string>
+    <string name="cd_refresh">Làm mới thời tiết</string>
+    <string name="cd_open_history">Mở lịch sử</string>
+    <string name="cd_start_measure">Bắt đầu đo nhịp tim</string>
+    <string name="cd_toggle_sound">Bật/tắt tiếng bíp</string>
+    <string name="cd_sound_on">Đang bật tiếng bíp — chạm để tắt</string>
+    <string name="cd_sound_off">Đã tắt tiếng bíp — chạm để bật</string>
+    <string name="cd_waveform">Dạng sóng mạch trực tiếp</string>
+    <string name="cd_zone_info">Giải thích vùng nhịp tim</string>
+    <string name="cd_hr_gauge">Đồng hồ nhịp tim</string>
+    <string name="cd_session_chart">Nhịp tim trong suốt phiên đo</string>
+    <string name="cd_session_row">%1$d bpm, %2$s, %3$s</string>
+    <string name="cd_aqi_gauge">Chỉ số chất lượng không khí %1$d, %2$s</string>
+    <string name="cd_hour">%1$s: %2$s, %3$s, AQI %4$s</string>
+
+    <!-- Domain labels -->
+    <string name="tag_resting">Nghỉ ngơi</string>
+    <string name="tag_walking">Đi bộ</string>
+    <string name="tag_exercise">Tập luyện</string>
+    <string name="tag_after_coffee">Sau cà phê</string>
+    <string name="tag_stressed">Căng thẳng</string>
+    <string name="tag_waking_up">Mới ngủ dậy</string>
+    <string name="src_esp32">ESP32</string>
+    <string name="src_demo">Demo</string>
+    <string name="src_manual">Nhập tay</string>
+    <string name="zone_low">Thấp</string>
+    <string name="zone_normal">Bình thường</string>
+    <string name="zone_light">Nhẹ</string>
+    <string name="zone_moderate">Vừa</string>
+    <string name="zone_hard">Cao</string>
+    <string name="zone_peak">Tối đa</string>
+    <string name="aqi_good">Tốt</string>
+    <string name="aqi_fair">Khá</string>
+    <string name="aqi_moderate">Trung bình</string>
+    <string name="aqi_poor">Kém</string>
+    <string name="aqi_very_poor">Rất kém</string>
+    <string name="aqi_extremely_poor">Cực kỳ kém</string>
+    <string name="transport_demo">Demo</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="filter_manual">Nhập tay</string>
+    <string name="filter_this_week">Tuần này</string>
+
+    <!-- Weather -->
+    <string name="wx_clear">Trời quang</string>
+    <string name="wx_partly_cloudy">Có mây</string>
+    <string name="wx_overcast">Nhiều mây</string>
+    <string name="wx_fog">Sương mù</string>
+    <string name="wx_drizzle">Mưa phùn</string>
+    <string name="wx_rain">Mưa</string>
+    <string name="wx_snow">Tuyết</string>
+    <string name="wx_thunderstorm">Dông</string>
+    <string name="wx_unknown">—</string>
+    <string name="hour_now">Bây giờ</string>
+
+    <!-- Health advice -->
+    <string name="advice_poor_air">Chất lượng không khí %1$s (AQI %2$d). Hôm nay nên vận động trong nhà.</string>
+    <string name="advice_heat">Ngoài trời %1$d°C — nắng nóng làm tim đập nhanh hơn. Uống đủ nước và tránh tập nặng.</string>
+    <string name="advice_high_hr">Lần đo gần nhất (%1$d bpm) khá cao. Nghỉ vài phút rồi đo lại.</string>
+    <string name="advice_low_hr">Lần đo gần nhất dưới 60 bpm. Bình thường với người hay tập thể thao — đi khám nếu thấy chóng mặt.</string>
+    <string name="advice_cold">Trời lạnh (%1$d°C) làm co mạch máu. Khởi động trong nhà trước khi ra ngoài.</string>
+    <string name="advice_uv">Tia UV rất cao. Nếu đi bộ ngoài trời, hãy đi sáng sớm hoặc chiều muộn.</string>
+    <string name="advice_moderate_air">Không khí ở mức trung bình. Vận động nhẹ ngoài trời vẫn ổn; người nhạy cảm nên tránh chạy lâu.</string>
+    <string name="advice_good_air">Không khí %1$s — thời điểm tốt để đi bộ nhẹ ngoài trời.</string>
+    <string name="advice_habit">Đo nhịp tim vào cùng một giờ mỗi ngày để thấy xu hướng rõ nhất.</string>
+    <string name="tip_cleanest_hour">%1$s Không khí dự kiến sạch nhất vào khoảng %2$s:00 (AQI %3$d).</string>
+
+    <!-- Validation -->
+    <string name="err_bpm_required">Cần nhập nhịp tim</string>
+    <string name="err_numbers_only">Chỉ nhập số</string>
+    <string name="err_bpm_range">Nhập giá trị từ %1$d đến %2$d bpm</string>
+    <string name="err_spo2_range">SpO₂ phải từ %1$d đến %2$d %%</string>
+    <string name="err_note_length">Ghi chú tối đa %1$d ký tự</string>
+    <string name="err_future">Không thể chọn thời điểm trong tương lai</string>
+
+    <!-- Time -->
+    <string name="day_today">Hôm nay</string>
+    <string name="day_yesterday">Hôm qua</string>
+    <string name="rel_now">vừa xong</string>
+    <string name="rel_min">%1$d phút trước</string>
+    <string name="rel_hour">%1$d giờ trước</string>
+    <string name="rel_day">%1$d ngày trước</string>
+
+    <!-- Charts -->
+    <string name="chart_empty">Đo để xem xu hướng của bạn</string>
+    <string name="chart_empty_cd">Chưa có phiên đo nào</string>
+    <string name="chart_cd">Các phiên gần đây: %1$s bpm</string>
+
+    <!-- Location & language -->
+    <string name="action_use_my_location">Dùng vị trí của tôi</string>
+    <string name="my_location">Vị trí của tôi</string>
+    <string name="city_from_device">%1$s (vị trí hiện tại)</string>
+    <string name="msg_location_denied">Chưa cấp quyền vị trí — hãy chọn thành phố trong danh sách</string>
+    <string name="msg_location_failed">Không lấy được vị trí. Hãy bật Định vị rồi thử lại.</string>
+    <string name="msg_all_deleted">Đã xoá tất cả phiên đo</string>
+    <string name="section_language">Ngôn ngữ</string>
+    <string name="lang_system">Theo máy</string>
+</resources>

@@ -41,7 +41,7 @@ class HistoryAdapter(
     }
 
     class HeaderVH(private val b: ItemHistoryHeaderBinding) : RecyclerView.ViewHolder(b.root) {
-        fun bind(item: HistoryItem.Header) { b.txtHeader.text = item.label }
+        fun bind(item: HistoryItem.Header) { b.txtHeader.text = Formatters.dayHeader(b.root.context, item.dayStart) }
     }
 
     inner class RowVH(private val b: ItemSessionBinding) : RecyclerView.ViewHolder(b.root) {
@@ -52,21 +52,21 @@ class HistoryAdapter(
             b.imgHeart.imageTintList = ColorStateList.valueOf(zoneColor)
             b.iconBg.backgroundTintList = ColorStateList.valueOf(zoneColor).withAlpha(46)
             b.txtBpm.text = s.avgBpm.toString()
-            b.chipTag.text = s.activity.label
+            b.chipTag.setText(s.activity.labelRes)
             b.chipTag.setTextColor(zoneColor)
             b.chipTag.chipStrokeColor = ColorStateList.valueOf(zoneColor)
             val meta = buildList {
-                add(item.zone.label)
+                add(ctx.getString(item.zone.labelRes))
                 add(Formatters.time(s.startedAt))
                 s.spo2?.let { add("SpO₂ $it%") }
-                add(s.source.label)
+                add(ctx.getString(s.source.labelRes))
             }.joinToString(" · ")
             b.txtMeta.text = meta
             b.spark.compact = true
             b.spark.lineColor = zoneColor
             b.spark.setValues(if (s.source == SessionSource.MANUAL) emptyList() else s.samples)
             b.root.contentDescription = ctx.getString(
-                R.string.cd_session_row, s.avgBpm, s.activity.label, Formatters.dateTime(s.startedAt),
+                R.string.cd_session_row, s.avgBpm, ctx.getString(s.activity.labelRes), Formatters.dateTime(s.startedAt),
             )
             b.root.setOnClickListener { onClick(item) }
         }

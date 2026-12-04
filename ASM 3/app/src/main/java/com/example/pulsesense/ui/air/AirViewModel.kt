@@ -1,5 +1,7 @@
 package com.example.pulsesense.ui.air
 
+import com.example.pulsesense.R
+import com.example.pulsesense.domain.UiText
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -20,7 +22,7 @@ class AirViewModel(
     private val settings: SettingsRepository,
 ) : ViewModel() {
 
-    data class Ui(val env: EnvironmentSnapshot, val tip: String)
+    data class Ui(val env: EnvironmentSnapshot, val tip: UiText)
 
     val ui: LiveData<Ui?> = combine(environment.latest, sessions.observeRecent(1)) { env, recent ->
         env?.let {
@@ -55,12 +57,12 @@ class AirViewModel(
          * Gợi ý thông minh hơn Home: nhìn trước dự báo AQI 12 giờ để chọn giờ
          * vận động ngoài trời tốt nhất.
          */
-        fun tipFor(env: EnvironmentSnapshot, bpm: Int?, zone: HeartZone?): String {
+        fun tipFor(env: EnvironmentSnapshot, bpm: Int?, zone: HeartZone?): UiText {
             val base = HealthAdvisor.advise(HealthAdvisor.Input(bpm, zone, env.aqi, env.temperatureC, env.uvIndex))
             val best = env.hourly.filter { it.aqi != null }.minByOrNull { it.aqi!! } ?: return base
             val now = env.aqi ?: return base
-            return if (best.aqi!! + 10 < now && best.hourLabel != "Now") {
-                "$base Cleanest air is expected around ${best.hourLabel}:00 (AQI ${best.aqi})."
+            return if (best.aqi!! + 10 < now && !best.isNow) {
+                UiText(R.string.tip_cleanest_hour, base, best.hourLabel, best.aqi)
             } else base
         }
     }

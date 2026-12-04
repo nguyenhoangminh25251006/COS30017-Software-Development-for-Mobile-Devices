@@ -6,6 +6,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import com.example.pulsesense.R
@@ -22,7 +23,11 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
     private val binding get() = _binding!!
 
     private val viewModel: HistoryViewModel by viewModels {
-        appViewModelFactory { HistoryViewModel(it.sessionRepository, it.settingsRepository) }
+        appViewModelFactory {
+            // Application context (không giữ Fragment) để dịch nhãn tag cho ô tìm kiếm
+            val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]!!
+            HistoryViewModel(it.sessionRepository, it.settingsRepository) { tag -> app.getString(tag.labelRes) }
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,7 +46,7 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
         HistoryFilter.entries.forEach { f ->
             val chip = layoutInflater.inflate(R.layout.item_choice_chip, binding.chipsFilter, false) as Chip
             chip.id = View.generateViewId()
-            chip.text = f.label
+            chip.setText(f.labelRes)
             chip.isChecked = f == viewModel.currentFilter
             chip.setOnCheckedChangeListener { _, checked -> if (checked) viewModel.setFilter(f) }
             binding.chipsFilter.addView(chip)

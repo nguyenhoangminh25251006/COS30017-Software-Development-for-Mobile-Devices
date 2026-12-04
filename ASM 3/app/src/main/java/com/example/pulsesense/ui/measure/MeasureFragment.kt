@@ -98,7 +98,7 @@ class MeasureFragment : Fragment(R.layout.fragment_measure) {
         )
         binding.txtBpm.text = s.bpm.toString()
         binding.txtTransport.text = if (offline) getString(R.string.status_offline)
-        else getString(R.string.status_live_transport, s.transport.label)
+        else getString(R.string.status_live_transport, getString(s.transport.labelRes))
         binding.txtTransport.setTextColor(
             ContextCompat.getColor(requireContext(), if (offline) R.color.zone_peak else R.color.ps_teal)
         )

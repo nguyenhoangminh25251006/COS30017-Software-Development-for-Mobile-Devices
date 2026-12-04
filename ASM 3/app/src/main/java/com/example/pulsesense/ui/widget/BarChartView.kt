@@ -1,5 +1,6 @@
 package com.example.pulsesense.ui.widget
 
+import com.example.pulsesense.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -32,6 +33,7 @@ class BarChartView @JvmOverloads constructor(
     private val tipText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFF3F6F6.toInt(); textSize = 11 * d; textAlign = Paint.Align.CENTER
     }
+    private val emptyLabel = context.getString(R.string.chart_empty)
     private val emptyText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF5A6D70.toInt(); textSize = 13 * d; textAlign = Paint.Align.CENTER
     }
@@ -41,8 +43,8 @@ class BarChartView @JvmOverloads constructor(
         values = newValues
         selected = newValues.indices.maxByOrNull { newValues[it] } ?: -1
         maxValue = max(130, (newValues.maxOrNull() ?: 0) + 10)
-        contentDescription = if (newValues.isEmpty()) "No sessions yet"
-        else "Recent sessions: ${newValues.joinToString()} bpm"
+        contentDescription = if (newValues.isEmpty()) context.getString(R.string.chart_empty_cd)
+        else context.getString(R.string.chart_cd, newValues.joinToString())
         invalidate()
     }
 
@@ -55,7 +57,7 @@ class BarChartView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         if (values.isEmpty()) {
-            canvas.drawText("Measure to see your trend", width / 2f, height / 2f, emptyText)
+            canvas.drawText(emptyLabel, width / 2f, height / 2f, emptyText)
             return
         }
         val top = 34 * d

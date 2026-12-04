@@ -44,7 +44,7 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
         ActivityTag.entries.forEach { tag ->
             val chip = layoutInflater.inflate(R.layout.item_choice_chip, binding.chipsActivity, false) as Chip
             chip.id = View.generateViewId()
-            chip.text = tag.label
+            chip.setText(tag.labelRes)
             chip.tag = tag
             chip.isChecked = tag == ActivityTag.RESTING
             binding.chipsActivity.addView(chip)
@@ -52,7 +52,7 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
 
         val env = container.environmentRepository.latest.value
         binding.txtEnv.text = env?.let {
-            val aqi = it.aqi?.let { a -> " · AQI $a (${AqiLevel.of(a).label})" } ?: ""
+            val aqi = it.aqi?.let { a -> " · AQI $a (${getString(AqiLevel.of(a).labelRes)})" } ?: ""
             getString(R.string.sheet_env, it.temperatureC.toInt(), it.humidity ?: 0, aqi)
         } ?: getString(R.string.sheet_env_missing)
 
@@ -62,7 +62,7 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
         binding.txtLink.isVisible = link != null && transport != Transport.DEMO
         if (link != null && transport != null) {
             binding.txtLink.text = getString(
-                R.string.sheet_link, transport.label, link.messages, link.payloadBytes / 1024f, link.p95GapMs, link.lossPercent,
+                R.string.sheet_link, getString(transport.labelRes), link.messages, link.payloadBytes / 1024f, link.p95GapMs, link.lossPercent,
             )
         }
 

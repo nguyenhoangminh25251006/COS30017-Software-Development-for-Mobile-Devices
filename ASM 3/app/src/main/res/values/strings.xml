@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PulseSense</string>
+    <string name="app_name" translatable="false">PulseSense</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -68,8 +68,8 @@
 
     <!-- History -->
     <string name="hint_search">Search notes or tags</string>
-    <!-- Not <plurals>: UI is English-only, but plural rules follow the device locale
-         (e.g. Vietnamese has only "other", which produced "1 sessions"). -->
+    <!-- Not <plurals>: Vietnamese has only the "other" category, and the device locale
+         (not the app language) picks the rule, which produced "1 sessions". -->
     <string name="sheet_link">%1$s · %2$d msgs · %3$.1f KB · p95 gap %4$d ms · %5$.1f%% lost</string>
     <string name="history_summary_one">%1$d session · avg %2$d bpm</string>
     <string name="history_summary_other">%1$d sessions · avg %2$d bpm</string>
@@ -170,4 +170,87 @@
     <string name="cd_session_row">%1$d bpm, %2$s, %3$s</string>
     <string name="cd_aqi_gauge">Air quality index %1$d, %2$s</string>
     <string name="cd_hour">%1$s: %2$s, %3$s, AQI %4$s</string>
+    <!-- Domain labels (enums → resources so they follow the app language) -->
+    <string name="tag_resting">Resting</string>
+    <string name="tag_walking">Walking</string>
+    <string name="tag_exercise">Exercise</string>
+    <string name="tag_after_coffee">After coffee</string>
+    <string name="tag_stressed">Stressed</string>
+    <string name="tag_waking_up">Waking up</string>
+    <string name="src_esp32">ESP32</string>
+    <string name="src_demo">Demo</string>
+    <string name="src_manual">Manual entry</string>
+    <string name="zone_low">Low</string>
+    <string name="zone_normal">Normal</string>
+    <string name="zone_light">Light</string>
+    <string name="zone_moderate">Moderate</string>
+    <string name="zone_hard">Hard</string>
+    <string name="zone_peak">Peak</string>
+    <string name="aqi_good">Good</string>
+    <string name="aqi_fair">Fair</string>
+    <string name="aqi_moderate">Moderate</string>
+    <string name="aqi_poor">Poor</string>
+    <string name="aqi_very_poor">Very poor</string>
+    <string name="aqi_extremely_poor">Extremely poor</string>
+    <string name="transport_demo">Demo</string>
+    <string name="filter_all">All</string>
+    <string name="filter_manual">Manual</string>
+    <string name="filter_this_week">This week</string>
+
+    <!-- Weather (WMO codes) -->
+    <string name="wx_clear">Clear</string>
+    <string name="wx_partly_cloudy">Partly cloudy</string>
+    <string name="wx_overcast">Overcast</string>
+    <string name="wx_fog">Fog</string>
+    <string name="wx_drizzle">Drizzle</string>
+    <string name="wx_rain">Rain</string>
+    <string name="wx_snow">Snow</string>
+    <string name="wx_thunderstorm">Thunderstorm</string>
+    <string name="wx_unknown">—</string>
+    <string name="hour_now">Now</string>
+
+    <!-- Health advice -->
+    <string name="advice_poor_air">Air quality is %1$s (AQI %2$d). Prefer indoor activity today.</string>
+    <string name="advice_heat">It\'s %1$d°C outside — heat raises heart rate. Hydrate and avoid hard exercise.</string>
+    <string name="advice_high_hr">Your last reading (%1$d bpm) was high. Rest for a few minutes and measure again.</string>
+    <string name="advice_low_hr">Your last reading was below 60 bpm. Normal for athletes — see a doctor if you feel dizzy.</string>
+    <string name="advice_cold">Cold air (%1$d°C) narrows blood vessels. Warm up indoors before going out.</string>
+    <string name="advice_uv">UV is very high. If you walk outside, go early morning or late afternoon.</string>
+    <string name="advice_moderate_air">Air is moderate. Light outdoor activity is fine; skip long runs if you are sensitive.</string>
+    <string name="advice_good_air">Air is %1$s — a good time for a light outdoor walk.</string>
+    <string name="advice_habit">Measure your heart rate at the same time each day for the most useful trends.</string>
+    <string name="tip_cleanest_hour">%1$s Cleanest air is expected around %2$s:00 (AQI %3$d).</string>
+
+    <!-- Validation -->
+    <string name="err_bpm_required">Heart rate is required</string>
+    <string name="err_numbers_only">Numbers only</string>
+    <string name="err_bpm_range">Enter a value between %1$d and %2$d bpm</string>
+    <string name="err_spo2_range">SpO₂ must be between %1$d and %2$d %%</string>
+    <string name="err_note_length">Keep notes under %1$d characters</string>
+    <string name="err_future">Readings can\'t be in the future</string>
+
+    <!-- Time -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="rel_now">just now</string>
+    <string name="rel_min">%1$d min ago</string>
+    <string name="rel_hour">%1$d h ago</string>
+    <string name="rel_day">%1$d d ago</string>
+
+    <!-- Charts -->
+    <string name="chart_empty">Measure to see your trend</string>
+    <string name="chart_empty_cd">No sessions yet</string>
+    <string name="chart_cd">Recent sessions: %1$s bpm</string>
+
+    <!-- Location & language -->
+    <string name="action_use_my_location">Use my location</string>
+    <string name="my_location">My location</string>
+    <string name="city_from_device">%1$s (current location)</string>
+    <string name="msg_location_denied">Location permission denied — pick a city from the list instead</string>
+    <string name="msg_location_failed">Couldn\'t get your location. Turn on Location and try again.</string>
+    <string name="msg_all_deleted">All sessions deleted</string>
+    <string name="section_language">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_vi" translatable="false">Tiếng Việt</string>
+    <string name="lang_en" translatable="false">English</string>
 </resources>

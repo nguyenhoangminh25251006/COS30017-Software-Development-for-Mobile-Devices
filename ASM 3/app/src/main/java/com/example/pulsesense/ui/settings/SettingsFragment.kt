@@ -1,5 +1,11 @@
 package com.example.pulsesense.ui.settings
 
+import androidx.core.os.LocaleListCompat
+import androidx.core.content.ContextCompat
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.pm.PackageManager
+import android.Manifest
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -23,7 +29,17 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private val binding get() = _binding!!
 
     private val viewModel: SettingsViewModel by viewModels {
-        appViewModelFactory { SettingsViewModel(it.settingsRepository, it.deviceRepository, it.sessionRepository) }
+        appViewModelFactory { SettingsViewModel(
+                it.settingsRepository, it.deviceRepository, it.sessionRepository,
+                it.locationRepository, it.environmentRepository,
+            )
+        }
+    }
+
+    /** Chỉ xin quyền COARSE; người dùng từ chối thì vẫn chọn tay được thành phố. */
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.useDeviceLocation(getString(R.string.my_location))
+        else Snackbar.make(binding.root, R.string.msg_location_denied, Snackbar.LENGTH_LONG).show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -46,7 +62,38 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
         val cities = City.PRESETS.map { it.name }
         binding.inputCity.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, cities))
-        binding.inputCity.setOnItemClickListener { _, _, pos, _ -> viewModel.setCity(pos) }
+        binding.inputCity.setOnItemClickListener { _, _, pos, _ -> viewModel.setCity(City.PRESETS[pos]) }
+        binding.btnMyLocation.setOnClickListener {
+            val granted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+            if (granted) viewModel.useDeviceLocation(getString(R.string.my_location))
+            else locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+        viewModel.locating.observe(viewLifecycleOwner) { busy ->
+            binding.progressLocation.isVisible = busy
+            binding.btnMyLocation.isEnabled = !busy
+        }
+
+        // Ngôn ngữ riêng cho app (per-app language, AndroidX AppCompat): đổi là áp dụng ngay.
+        val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        binding.toggleLanguage.check(
+            when {
+                tags.startsWith("vi") -> R.id.btn_lang_vi
+                tags.startsWith("en") -> R.id.btn_lang_en
+                else -> R.id.btn_lang_system
+            },
+        )
+        binding.toggleLanguage.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val locales = when (id) {
+                R.id.btn_lang_vi -> LocaleListCompat.forLanguageTags("vi")
+                R.id.btn_lang_en -> LocaleListCompat.forLanguageTags("en")
+                else -> LocaleListCompat.getEmptyLocaleList()
+            }
+            if (locales.toLanguageTags() != AppCompatDelegate.getApplicationLocales().toLanguageTags()) {
+                AppCompatDelegate.setApplicationLocales(locales)
+            }
+        }
 
         binding.btnDeleteAll.setOnClickListener {
             MaterialAlertDialogBuilder(requireContext())
@@ -66,7 +113,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             binding.sliderAge.value = s.age.toFloat().coerceIn(binding.sliderAge.valueFrom, binding.sliderAge.valueTo)
             binding.txtAge.text = getString(R.string.age_years, s.age)
             binding.txtMaxHr.text = getString(R.string.max_hr_value, viewModel.maxHr(s.age))
-            binding.inputCity.setText(s.city.name, false)
+            binding.inputCity.setText(
+                if (s.city.fromDevice) getString(R.string.city_from_device, s.city.name) else s.city.name, false,
+            )
         }
 
         viewModel.test.observe(viewLifecycleOwner) { r ->

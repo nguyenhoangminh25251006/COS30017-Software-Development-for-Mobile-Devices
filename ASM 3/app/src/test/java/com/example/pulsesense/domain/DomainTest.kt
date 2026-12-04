@@ -1,5 +1,6 @@
 package com.example.pulsesense.domain
 
+import com.example.pulsesense.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -62,10 +63,11 @@ class SessionValidatorTest {
     }
 
     @Test fun `bpm required numeric and in range`() {
-        assertEquals("Heart rate is required", SessionValidator.validate("", "", "", now, now).bpmError)
-        assertEquals("Numbers only", SessionValidator.validate("7a", "", "", now, now).bpmError)
-        assertEquals("Enter a value between 30 and 220 bpm", SessionValidator.validate("300", "", "", now, now).bpmError)
-        assertEquals("Enter a value between 30 and 220 bpm", SessionValidator.validate("29", "", "", now, now).bpmError)
+        val range = UiText(R.string.err_bpm_range, 30, 220)
+        assertEquals(UiText(R.string.err_bpm_required), SessionValidator.validate("", "", "", now, now).bpmError)
+        assertEquals(UiText(R.string.err_numbers_only), SessionValidator.validate("7a", "", "", now, now).bpmError)
+        assertEquals(range, SessionValidator.validate("300", "", "", now, now).bpmError)
+        assertEquals(range, SessionValidator.validate("29", "", "", now, now).bpmError)
         assertNull(SessionValidator.validate("30", "", "", now, now).bpmError)
         assertNull(SessionValidator.validate(" 220 ", "", "", now, now).bpmError)
     }
@@ -100,25 +102,30 @@ class HealthAdvisorTest {
         HealthAdvisor.advise(HealthAdvisor.Input(bpm, bpm?.let { HeartZone.classify(it, age) }, aqi, temp, uv))
 
     @Test fun `poor air beats every other rule`() {
-        assertTrue(advise(bpm = 170, aqi = 85, temp = 40.0).startsWith("Air quality is very poor (AQI 85)"))
-        assertTrue(advise(aqi = 70).contains("Prefer indoor activity"))
+        // AQI 85 = "very poor", chèn giữa câu nên viết thường
+        assertEquals(
+            UiText(R.string.advice_poor_air, UiText(R.string.aqi_very_poor).inSentence(), 85),
+            advise(bpm = 170, aqi = 85, temp = 40.0),
+        )
+        assertEquals(R.string.advice_poor_air, advise(aqi = 70).res)
     }
 
-    @Test fun `heat warning`() = assertTrue(advise(temp = 36.0).contains("heat raises heart rate"))
+    @Test fun `heat warning`() = assertEquals(UiText(R.string.advice_heat, 36), advise(temp = 36.0))
 
-    @Test fun `high heart rate suggests rest`() = assertTrue(advise(bpm = 165).contains("Rest for a few minutes"))
+    @Test fun `high heart rate suggests rest`() = assertEquals(UiText(R.string.advice_high_hr, 165), advise(bpm = 165))
 
-    @Test fun `low heart rate note`() = assertTrue(advise(bpm = 52).contains("below 60"))
+    @Test fun `low heart rate note`() = assertEquals(R.string.advice_low_hr, advise(bpm = 52).res)
 
     @Test fun `cold and uv`() {
-        assertTrue(advise(temp = 2.0).contains("Cold air"))
-        assertTrue(advise(uv = 9.0).contains("UV is very high"))
+        assertEquals(UiText(R.string.advice_cold, 2), advise(temp = 2.0))
+        assertEquals(R.string.advice_uv, advise(uv = 9.0).res)
     }
 
-    @Test fun `good air encourages a walk`() = assertTrue(advise(aqi = 15).contains("good time for a light outdoor walk"))
+    @Test fun `good air encourages a walk`() =
+        assertEquals(UiText(R.string.advice_good_air, UiText(R.string.aqi_good).inSentence()), advise(aqi = 15))
 
     @Test fun `no data falls back to habit tip`() =
-        assertTrue(advise(bpm = null, aqi = null, temp = null, uv = null).contains("same time each day"))
+        assertEquals(R.string.advice_habit, advise(bpm = null, aqi = null, temp = null, uv = null).res)
 }
 
 class ActivityTagTest {

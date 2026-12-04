@@ -7,17 +7,16 @@ import com.example.pulsesense.data.sensor.Transport
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.TimeZone
 
 data class AppSettings(
     val deviceAddress: String = "pulsesense.local",
     val transport: Transport = Transport.HTTP_POLLING,
     val demoMode: Boolean = false,
     val age: Int = 21,
-    val cityIndex: Int = 0,
+    val city: City = City.defaultFor(TimeZone.getDefault().id),
     val soundOn: Boolean = true,
 ) {
-    val city: City get() = City.PRESETS.getOrElse(cityIndex) { City.PRESETS.first() }
-
     /** Transport thực sự dùng: demo mode ghi đè lựa chọn mạng. */
     val effectiveTransport: Transport get() = if (demoMode) Transport.DEMO else transport
 }
@@ -40,7 +39,10 @@ class SettingsRepository(private val prefs: SharedPreferences) {
             putString(KEY_TRANSPORT, next.transport.name)
             putBoolean(KEY_DEMO, next.demoMode)
             putInt(KEY_AGE, next.age)
-            putInt(KEY_CITY, next.cityIndex)
+            putString(KEY_CITY_NAME, next.city.name)
+            putString(KEY_CITY_LAT, next.city.lat.toString())
+            putString(KEY_CITY_LON, next.city.lon.toString())
+            putBoolean(KEY_CITY_GPS, next.city.fromDevice)
             putBoolean(KEY_SOUND, next.soundOn)
         }
         _settings.value = next
@@ -54,9 +56,18 @@ class SettingsRepository(private val prefs: SharedPreferences) {
                 .getOrDefault(d.transport).takeIf { it != Transport.DEMO } ?: d.transport,
             demoMode = prefs.getBoolean(KEY_DEMO, d.demoMode),
             age = prefs.getInt(KEY_AGE, d.age),
-            cityIndex = prefs.getInt(KEY_CITY, d.cityIndex),
+            city = readCity() ?: d.city,
             soundOn = prefs.getBoolean(KEY_SOUND, d.soundOn),
         )
+    }
+
+    /** Lưu toạ độ (không lưu index) để còn chứa được vị trí GPS tuỳ ý. */
+    private fun readCity(): City? {
+        val name = prefs.getString(KEY_CITY_NAME, null) ?: return null
+        val lat = prefs.getString(KEY_CITY_LAT, null)?.toDoubleOrNull() ?: return null
+        val lon = prefs.getString(KEY_CITY_LON, null)?.toDoubleOrNull() ?: return null
+        if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return City(name, lat, lon, prefs.getBoolean(KEY_CITY_GPS, false))
     }
 
     private companion object {
@@ -64,7 +75,10 @@ class SettingsRepository(private val prefs: SharedPreferences) {
         const val KEY_TRANSPORT = "transport"
         const val KEY_DEMO = "demo_mode"
         const val KEY_AGE = "age"
-        const val KEY_CITY = "city_index"
+        const val KEY_CITY_NAME = "city_name"
+        const val KEY_CITY_LAT = "city_lat"
+        const val KEY_CITY_LON = "city_lon"
+        const val KEY_CITY_GPS = "city_gps"
         const val KEY_SOUND = "sound_on"
     }
 }

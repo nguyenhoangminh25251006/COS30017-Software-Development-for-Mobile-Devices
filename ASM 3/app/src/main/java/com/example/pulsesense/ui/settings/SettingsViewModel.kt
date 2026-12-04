@@ -1,5 +1,9 @@
 package com.example.pulsesense.ui.settings
 
+import com.example.pulsesense.data.repository.EnvironmentRepository
+import com.example.pulsesense.data.repository.LocationRepository
+import com.example.pulsesense.data.remote.City
+import com.example.pulsesense.R
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -18,6 +22,8 @@ class SettingsViewModel(
     private val settings: SettingsRepository,
     private val device: DeviceRepository,
     private val sessions: SessionRepository,
+    private val location: LocationRepository? = null,
+    private val environment: EnvironmentRepository? = null,
 ) : ViewModel() {
 
     sealed interface TestResult {
@@ -31,8 +37,8 @@ class SettingsViewModel(
     private val _test = MutableLiveData<TestResult?>()
     val test: LiveData<TestResult?> = _test
 
-    private val _message = MutableLiveData<Event<String>>()
-    val message: LiveData<Event<String>> = _message
+    private val _message = MutableLiveData<Event<Int>>()
+    val message: LiveData<Event<Int>> = _message
 
     fun maxHr(age: Int) = HeartZone.maxHeartRate(age)
 
@@ -44,7 +50,25 @@ class SettingsViewModel(
     fun setTransport(t: Transport) = settings.update { it.copy(transport = t) }
     fun setDemo(on: Boolean) = settings.update { it.copy(demoMode = on) }
     fun setAge(age: Int) = settings.update { it.copy(age = age) }
-    fun setCity(index: Int) = settings.update { it.copy(cityIndex = index) }
+    fun setCity(city: City) {
+        settings.update { it.copy(city = city) }
+        viewModelScope.launch { environment?.refresh(city) }
+    }
+
+    private val _locating = MutableLiveData(false)
+    val locating: LiveData<Boolean> = _locating
+
+    /** Gọi sau khi người dùng đã cấp quyền vị trí (Fragment xử lý hộp thoại quyền). */
+    fun useDeviceLocation(fallbackName: String) {
+        val repo = location ?: return
+        if (_locating.value == true) return
+        _locating.value = true
+        viewModelScope.launch {
+            val city = repo.currentCity(fallbackName)
+            if (city != null) setCity(city) else _message.value = Event(R.string.msg_location_failed)
+            _locating.value = false
+        }
+    }
 
     fun testConnection(address: String) {
         setAddress(address)
@@ -58,6 +82,6 @@ class SettingsViewModel(
 
     fun deleteAll() = viewModelScope.launch {
         sessions.deleteAll()
-        _message.value = Event("All sessions deleted")
+        _message.value = Event(R.string.msg_all_deleted)
     }
 }

@@ -1,5 +1,6 @@
 package com.example.pulsesense.ui.home
 
+import com.example.pulsesense.ui.common.text
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -70,12 +71,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val latest = s.latest
         if (latest != null && s.zone != null) {
-            binding.txtZone.text = s.zone.label
+            binding.txtZone.setText(s.zone.labelRes)
             binding.txtZone.setTextColor(ctx.color(s.zone.colorRes()))
             binding.imgZoneCheck.isVisible = s.zone == HeartZone.NORMAL
             binding.txtLatestBpm.text = latest.avgBpm.toString()
             binding.txtLastReading.text = getString(
-                R.string.last_reading, Formatters.relative(latest.startedAt), latest.activity.label,
+                R.string.last_reading, Formatters.relative(ctx, latest.startedAt), getString(latest.activity.labelRes),
             )
             binding.gauge.showNeedle = true
             binding.gauge.setValue(latest.avgBpm.toFloat())
@@ -102,15 +103,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         val env = s.environment
         binding.envGroup.isVisible = env != null
-        binding.txtEnvAdvice.text = s.advice
+        binding.txtEnvAdvice.text = requireContext().text(s.advice)
         if (env != null) {
             binding.txtEnvLocation.text = getString(R.string.env_location_now, env.locationName)
             binding.valTemp.text = getString(R.string.temp_value, env.temperatureC.toInt())
-            binding.lblTemp.text = env.condition
+            binding.lblTemp.setText(env.conditionRes)
             binding.icTemp.setImageResource(if (WeatherCode.isSunny(env.weatherCode)) R.drawable.ic_sun else R.drawable.ic_cloud)
             binding.valHumidity.text = env.humidity?.let { "$it%" } ?: "—"
             binding.valAqi.text = env.aqi?.toString() ?: "—"
-            binding.lblAqi.text = env.aqiLevel?.let { getString(R.string.aqi_label, it.label) } ?: getString(R.string.label_aqi)
+            binding.lblAqi.text = env.aqiLevel?.let { getString(R.string.aqi_label, getString(it.labelRes)) } ?: getString(R.string.label_aqi)
             env.aqiLevel?.let { binding.icAqi.imageTintList = ColorStateList.valueOf(ctx.color(it.colorRes())) }
         } else {
             binding.txtEnvLocation.setText(R.string.env_loading)

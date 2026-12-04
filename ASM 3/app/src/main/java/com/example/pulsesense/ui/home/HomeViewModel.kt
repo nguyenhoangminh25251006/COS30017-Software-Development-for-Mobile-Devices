@@ -1,5 +1,6 @@
 package com.example.pulsesense.ui.home
 
+import com.example.pulsesense.domain.UiText
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -38,7 +39,7 @@ class HomeViewModel(
         val today: SessionStats,
         val recent: List<Int>,
         val environment: EnvironmentSnapshot?,
-        val advice: String,
+        val advice: UiText,
     )
 
     enum class DeviceStatus { CHECKING, ONLINE, OFFLINE, DEMO }
