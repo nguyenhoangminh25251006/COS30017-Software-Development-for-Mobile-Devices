@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: 15_session_detail -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp">
+
+        <ImageButton
+            android:id="@+id/btn_back"
+            android:layout_width="@dimen/icon_button"
+            android:layout_height="@dimen/icon_button"
+            android:background="@drawable/bg_circle_button"
+            android:contentDescription="@string/cd_back"
+            android:src="@drawable/ic_back"
+            app:tint="@color/ps_text" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/title_session"
+            android:textAppearance="@style/TextAppearance.PulseSense.Title"
+            android:textSize="18sp" />
+
+        <ImageButton
+            android:id="@+id/btn_edit"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:background="@drawable/bg_circle_button"
+            android:contentDescription="@string/cd_edit"
+            android:src="@drawable/ic_edit"
+            app:tint="@color/ps_text" />
+
+        <ImageButton
+            android:id="@+id/btn_delete"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_circle_button"
+            android:contentDescription="@string/cd_delete"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/zone_peak" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/txt_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Body"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:text="Mon 7 Dec · 10:42" />
+
+                <TextView
+                    android:id="@+id/txt_avg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ps_text"
+                    android:textSize="40sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/txt_date"
+                    tools:text="79" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/bpm_avg"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Body"
+                    app:layout_constraintBaseline_toBaselineOf="@id/txt_avg"
+                    app:layout_constraintStart_toEndOf="@id/txt_avg" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_zone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    app:chipBackgroundColor="@color/ps_teal_deep"
+                    app:chipStrokeWidth="1dp"
+                    app:layout_constraintBottom_toBottomOf="@id/txt_avg"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/txt_avg"
+                    tools:text="Normal" />
+
+                <com.example.pulsesense.ui.widget.LineChartView
+                    android:id="@+id/chart"
+                    android:layout_width="0dp"
+                    android:layout_height="130dp"
+                    android:layout_marginTop="8dp"
+                    android:contentDescription="@string/cd_session_chart"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/txt_avg" />
+
+                <TextView
+                    android:id="@+id/txt_chart_empty"
+                    android:layout_width="0dp"
+                    android:layout_height="60dp"
+                    android:gravity="center"
+                    android:text="@string/chart_manual"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Label"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/txt_avg" />
+
+                <androidx.constraintlayout.widget.Barrier
+                    android:id="@+id/chart_bottom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:barrierDirection="bottom"
+                    app:constraint_referenced_ids="chart,txt_chart_empty" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/zero_seconds"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Label"
+                    android:textColor="@color/ps_text_mute"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/chart_bottom" />
+
+                <TextView
+                    android:id="@+id/txt_chart_end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Label"
+                    android:textColor="@color/ps_text_mute"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/chart_bottom"
+                    tools:text="30 s" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/PulseSense.StatTile">
+                    <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_min" />
+                    <TextView android:id="@+id/val_min" style="@style/PulseSense.StatValue" android:textColor="@color/zone_normal" tools:text="71" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/PulseSense.StatTile" android:layout_marginStart="10dp">
+                    <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_max" />
+                    <TextView android:id="@+id/val_max" style="@style/PulseSense.StatValue" android:textColor="@color/zone_hard" tools:text="92" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/PulseSense.StatTile" android:layout_marginStart="10dp">
+                    <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_spo2" />
+                    <TextView android:id="@+id/val_spo2" style="@style/PulseSense.StatValue" android:textColor="@color/zone_low" tools:text="97%" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_env"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/env_at_measurement"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Title"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/txt_env_source"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Label"
+                    android:textColor="@color/ps_text_mute"
+                    tools:text="Open-Meteo · Hawthorn, VIC" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView android:id="@+id/val_temp" style="@style/PulseSense.EnvValue" app:drawableTopCompat="@drawable/ic_sun" app:drawableTint="@color/zone_moderate" tools:text="24°C" />
+                    <TextView android:id="@+id/val_humidity" style="@style/PulseSense.EnvValue" app:drawableTopCompat="@drawable/ic_drop" app:drawableTint="@color/zone_low" tools:text="62%" />
+                    <TextView android:id="@+id/val_aqi" style="@style/PulseSense.EnvValue" app:drawableTopCompat="@drawable/ic_air" app:drawableTint="@color/zone_light" tools:text="42" />
+                    <TextView android:id="@+id/val_pm25" style="@style/PulseSense.EnvValue" app:drawableTopCompat="@drawable/ic_wind" app:drawableTint="@color/ps_purple" tools:text="8.1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/PulseSense.EnvLabel" android:text="@string/label_temp" />
+                    <TextView style="@style/PulseSense.EnvLabel" android:text="@string/label_humidity" />
+                    <TextView style="@style/PulseSense.EnvLabel" android:text="@string/label_aqi" />
+                    <TextView style="@style/PulseSense.EnvLabel" android:text="@string/label_pm25" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_note"
+                        android:textAppearance="@style/TextAppearance.PulseSense.Title"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_tag"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:textColor="@color/ps_teal"
+                        app:chipBackgroundColor="@color/ps_card2"
+                        app:chipStrokeColor="@color/ps_teal_dark"
+                        app:chipStrokeWidth="1dp"
+                        tools:text="Resting" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txt_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Body"
+                    android:textSize="15sp"
+                    tools:text="Felt calm after lunch." />
+
+                <TextView
+                    android:id="@+id/txt_source"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="@style/TextAppearance.PulseSense.Label"
+                    android:textColor="@color/ps_text_mute"
+                    tools:text="Source: ESP32 · 30 samples" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

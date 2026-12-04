@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design tokens – mirror of design/figma_frames/01_design_system.svg -->
+<resources>
+    <color name="ps_bg">#06090A</color>
+    <color name="ps_surface">#0C1517</color>
+    <color name="ps_card">#0F1E20</color>
+    <color name="ps_card_top">#11292B</color>
+    <color name="ps_card_bottom">#0A1517</color>
+    <color name="ps_card2">#132A2D</color>
+    <color name="ps_stroke">#1D3A3E</color>
+    <color name="ps_teal">#5EEAD4</color>
+    <color name="ps_teal_dark">#2DD4BF</color>
+    <color name="ps_teal_deep">#0F3B3A</color>
+    <color name="ps_on_teal">#04201D</color>
+    <color name="ps_text">#F3F6F6</color>
+    <color name="ps_text_sub">#93A6A8</color>
+    <color name="ps_text_mute">#5A6D70</color>
+    <color name="ps_progress_start">#1E5A57</color>
+    <color name="ps_progress_end">#2B6F6A</color>
+
+    <!-- semantic heart-rate / AQI ramp -->
+    <color name="zone_low">#3B82F6</color>
+    <color name="zone_normal">#2DD4BF</color>
+    <color name="zone_light">#84CC16</color>
+    <color name="zone_moderate">#FACC15</color>
+    <color name="zone_hard">#FB923C</color>
+    <color name="zone_peak">#F43F5E</color>
+    <color name="aqi_extreme">#A21CAF</color>
+    <color name="ps_purple">#A78BFA</color>
+    <color name="ps_danger_bg">#1F0A10</color>
+    <color name="ps_danger_stroke">#4C0519</color>
+    <color name="ps_scrim">#99000000</color>
+</resources>

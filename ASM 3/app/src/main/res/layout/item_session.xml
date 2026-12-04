@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: RowCard in 13_history_list – icon + bpm + tag chip + meta + sparkline + chevron -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="5dp"
+    android:layout_marginBottom="5dp"
+    android:background="@drawable/bg_card"
+    android:foreground="?attr/selectableItemBackground"
+    android:minHeight="84dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="10dp">
+
+    <View
+        android:id="@+id/icon_bg"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_icon_circle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/img_heart"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_heart"
+        app:layout_constraintBottom_toBottomOf="@id/icon_bg"
+        app:layout_constraintEnd_toEndOf="@id/icon_bg"
+        app:layout_constraintStart_toStartOf="@id/icon_bg"
+        app:layout_constraintTop_toTopOf="@id/icon_bg" />
+
+    <TextView
+        android:id="@+id/txt_bpm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="16dp"
+        android:textColor="@color/ps_text"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@id/icon_bg"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="79" />
+
+    <TextView
+        android:id="@+id/txt_unit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="3dp"
+        android:text="@string/unit_bpm"
+        android:textAppearance="@style/TextAppearance.PulseSense.Label"
+        app:layout_constraintBaseline_toBaselineOf="@id/txt_bpm"
+        app:layout_constraintStart_toEndOf="@id/txt_bpm" />
+
+    <com.google.android.material.chip.Chip
+        android:id="@+id/chip_tag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:textSize="11sp"
+        app:chipBackgroundColor="@color/ps_card2"
+        app:chipMinHeight="24dp"
+        app:chipStrokeWidth="1dp"
+        app:ensureMinTouchTargetSize="false"
+        app:layout_constraintBottom_toBottomOf="@id/txt_bpm"
+        app:layout_constraintStart_toEndOf="@id/txt_unit"
+        app:layout_constraintTop_toTopOf="@id/txt_bpm"
+        tools:text="Resting" />
+
+    <TextView
+        android:id="@+id/txt_meta"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="16dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.PulseSense.Label"
+        android:textColor="@color/ps_text_sub"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/spark"
+        app:layout_constraintStart_toStartOf="@id/txt_bpm"
+        app:layout_constraintTop_toBottomOf="@id/txt_bpm"
+        tools:text="Normal · 10:42 · SpO₂ 97% · ESP32" />
+
+    <com.example.pulsesense.ui.widget.LineChartView
+        android:id="@+id/spark"
+        android:layout_width="52dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/img_chevron"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/img_chevron"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/ps_text_mute" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-activity navigation. Each <action> corresponds to an arrow in design/figma_frames/20_user_flow.svg. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment android:id="@+id/homeFragment" android:name="com.example.pulsesense.ui.home.HomeFragment"
+        android:label="@string/nav_home">
+        <action android:id="@+id/action_home_to_measure" app:destination="@id/measureFragment"
+            app:enterAnim="@anim/slide_up" app:popExitAnim="@anim/slide_down" />
+        <action android:id="@+id/action_home_to_detail" app:destination="@id/sessionDetailFragment" />
+    </fragment>
+
+    <fragment android:id="@+id/historyFragment" android:name="com.example.pulsesense.ui.history.HistoryFragment"
+        android:label="@string/nav_history">
+        <action android:id="@+id/action_history_to_detail" app:destination="@id/sessionDetailFragment"
+            app:enterAnim="@anim/fade_in" app:popExitAnim="@anim/fade_out" />
+        <action android:id="@+id/action_history_to_edit" app:destination="@id/editSessionFragment"
+            app:enterAnim="@anim/slide_up" app:popExitAnim="@anim/slide_down" />
+    </fragment>
+
+    <fragment android:id="@+id/measureFragment" android:name="com.example.pulsesense.ui.measure.MeasureFragment"
+        android:label="@string/nav_measure">
+        <action android:id="@+id/action_measure_to_detail" app:destination="@id/sessionDetailFragment"
+            app:popUpTo="@id/measureFragment" app:popUpToInclusive="true" />
+        <action android:id="@+id/action_measure_to_settings" app:destination="@id/settingsFragment"
+            app:popUpTo="@id/measureFragment" app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment android:id="@+id/sessionDetailFragment" android:name="com.example.pulsesense.ui.detail.SessionDetailFragment"
+        android:label="@string/title_session">
+        <argument android:name="sessionId" app:argType="long" />
+        <action android:id="@+id/action_detail_to_edit" app:destination="@id/editSessionFragment"
+            app:enterAnim="@anim/slide_up" app:popExitAnim="@anim/slide_down" />
+    </fragment>
+
+    <fragment android:id="@+id/editSessionFragment" android:name="com.example.pulsesense.ui.edit.EditSessionFragment"
+        android:label="@string/title_add_reading">
+        <!-- -1 = create a new manual reading, otherwise edit an existing session -->
+        <argument android:name="sessionId" app:argType="long" android:defaultValue="-1L" />
+    </fragment>
+
+    <fragment android:id="@+id/airFragment" android:name="com.example.pulsesense.ui.air.AirFragment"
+        android:label="@string/nav_air" />
+
+    <fragment android:id="@+id/settingsFragment" android:name="com.example.pulsesense.ui.settings.SettingsFragment"
+        android:label="@string/nav_settings" />
+</navigation>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PulseSense</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+    <string name="nav_measure">Measure</string>
+    <string name="nav_air">Air</string>
+    <string name="nav_settings">Settings</string>
+    <string name="title_session">Session</string>
+    <string name="title_add_reading">Add reading</string>
+    <string name="title_edit_reading">Edit reading</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="home_title">Your heart today</string>
+    <string name="device_checking">Checking…</string>
+    <string name="device_online">ESP32 online</string>
+    <string name="device_offline">Sensor offline</string>
+    <string name="device_demo">Demo sensor</string>
+    <string name="no_readings">No readings yet</string>
+    <string name="tap_measure_hint">Tap the heart button to take your first measurement</string>
+    <string name="last_reading">Last reading · %1$s · %2$s</string>
+    <string name="zone_info">Resting heart rate of 60–100 bpm is considered normal for adults (American Heart Association). Exercise zones use your age-based max HR from Settings.</string>
+    <string name="section_today">Today</string>
+    <string name="recent_sessions">Recent sessions</string>
+    <string name="env_location_now">%1$s · now</string>
+    <string name="env_loading">Loading weather…</string>
+    <string name="env_error">Couldn\'t load weather &amp; air quality</string>
+    <string name="env_refresh_failed">Refresh failed — showing cached data</string>
+    <string name="temp_value">%1$d°</string>
+    <string name="aqi_label">AQI · %1$s</string>
+
+    <!-- Measure -->
+    <string name="unit_bpm">bpm</string>
+    <string name="measure_hint">Keep your finger on the sensor\nfor accurate results</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_detecting">Detecting pulse…</string>
+    <string name="status_place_finger">Place your finger</string>
+    <string name="status_no_signal">No signal</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_live_transport">Live · %1$s</string>
+    <string name="spo2_value">SpO₂ %1$d%%</string>
+    <string name="spo2_empty">SpO₂ —</string>
+    <string name="signal_good">Signal good</string>
+    <string name="signal_no_finger">No finger</string>
+    <string name="measuring_pct">Measuring… (%1$d%%)</string>
+    <string name="paused_pct">Paused (%1$d%%) — finger lifted</string>
+    <string name="measure_done">Done</string>
+    <string name="offline_title">Can\'t reach the sensor</string>
+    <string name="offline_detail">No response from %1$s.\nCheck that the ESP32 and this phone share the same Wi-Fi.\n(%2$s)</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_use_demo">Use demo</string>
+    <string name="action_check_settings">Check sensor settings</string>
+
+    <!-- Save sheet -->
+    <string name="sheet_title">Session complete</string>
+    <string name="sheet_subtitle">%1$d s · %2$d samples</string>
+    <string name="question_activity">What were you doing?</string>
+    <string name="hint_note_optional">Note (optional)</string>
+    <string name="sheet_env">Saved with %1$d°C · %2$d%% humidity%3$s</string>
+    <string name="sheet_env_missing">Weather unavailable — session will be saved without it</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_save_session">Save session</string>
+
+    <!-- History -->
+    <string name="hint_search">Search notes or tags</string>
+    <plurals name="history_summary">
+        <item quantity="one">%1$d session · avg %2$d bpm</item>
+        <item quantity="other">%1$d sessions · avg %2$d bpm</item>
+    </plurals>
+    <string name="empty_history_title">Nothing here yet</string>
+    <string name="empty_history_body">Measure with the sensor or tap + to log\na reading from another device.</string>
+    <string name="session_deleted">Session deleted</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Detail -->
+    <string name="bpm_avg">bpm avg</string>
+    <string name="chart_manual">Manual entry — no sample chart</string>
+    <string name="zero_seconds">0 s</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="env_at_measurement">Environment at measurement</string>
+    <string name="env_source">Open-Meteo · %1$s</string>
+    <string name="label_note">Note</string>
+    <string name="note_empty">No note.</string>
+    <string name="source_manual">Source: manual entry</string>
+    <string name="source_sensor">Source: %1$s · %2$d samples</string>
+    <string name="dialog_delete_title">Delete this session?</string>
+    <string name="dialog_delete_body">This reading will be removed from your history. This can\'t be undone.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Labels -->
+    <string name="label_min">Min</string>
+    <string name="label_max">Max</string>
+    <string name="label_average">Average</string>
+    <string name="label_spo2">SpO₂</string>
+    <string name="label_temp">Temp</string>
+    <string name="label_humidity">Humidity</string>
+    <string name="label_aqi">AQI</string>
+    <string name="label_pm25">PM2.5</string>
+    <string name="label_pm10">PM10</string>
+    <string name="label_o3">O₃</string>
+    <string name="label_no2">NO₂</string>
+    <string name="label_date">Date</string>
+    <string name="label_time">Time</string>
+    <string name="label_activity">Activity</string>
+
+    <!-- Edit -->
+    <string name="add_intro">Log a reading taken with another device (e.g. a smartwatch or blood-pressure cuff).</string>
+    <string name="edit_intro">Correct the reading or add context. Sensor samples are kept unchanged.</string>
+    <string name="hint_bpm">Heart rate *</string>
+    <string name="hint_spo2">SpO₂ (optional)</string>
+    <string name="action_save_reading">Save reading</string>
+    <string name="save_hint">Save is enabled once all required fields are valid</string>
+
+    <!-- Air -->
+    <string name="air_title">Air &amp; Weather</string>
+    <string name="updated_at">%1$s · updated %2$s</string>
+    <string name="european_aqi">European AQI</string>
+    <string name="weather_line">%1$d°C %2$s · feels %3$d° · wind %4$d km/h</string>
+    <string name="next_12_hours">Next 12 hours</string>
+    <string name="heart_smart_tip">Heart-smart tip</string>
+    <string name="pull_to_retry">Check your internet connection and pull down to retry.</string>
+    <string name="attribution">Weather &amp; air data by Open-Meteo.com (CC BY 4.0)</string>
+
+    <!-- Settings -->
+    <string name="section_sensor">Sensor (ESP32 + MAX30102)</string>
+    <string name="section_profile">Profile</string>
+    <string name="section_location">Location for weather &amp; air</string>
+    <string name="hint_device_address">Device address</string>
+    <string name="helper_device_address">IP shown in the ESP32 serial monitor, or pulsesense.local</string>
+    <string name="action_test_connection">Test connection</string>
+    <string name="test_ok">✓ %1$s</string>
+    <string name="test_failed">✕ %1$s</string>
+    <string name="label_transport">Transport</string>
+    <string name="transport_http">HTTP poll</string>
+    <string name="transport_ws">WebSocket</string>
+    <string name="label_demo_mode">Demo sensor (no hardware)</string>
+    <string name="helper_demo_mode">Simulated PPG signal for testing and demos</string>
+    <string name="label_age">Age</string>
+    <string name="age_years">%1$d years</string>
+    <string name="label_max_hr">Estimated max HR</string>
+    <string name="max_hr_value">%1$d bpm (Tanaka)</string>
+    <string name="label_city">City</string>
+    <string name="action_delete_all">Delete all sessions</string>
+    <string name="dialog_delete_all_title">Delete all sessions?</string>
+    <string name="dialog_delete_all_body">Every saved reading will be permanently removed from this phone.</string>
+    <string name="about_line">PulseSense 1.0 · COS30017 Assignment 3</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_edit">Edit session</string>
+    <string name="cd_delete">Delete session</string>
+    <string name="cd_refresh">Refresh weather</string>
+    <string name="cd_open_history">Open history</string>
+    <string name="cd_start_measure">Start heart-rate measurement</string>
+    <string name="cd_toggle_sound">Toggle beep sound</string>
+    <string name="cd_sound_on">Beep on — tap to mute</string>
+    <string name="cd_sound_off">Beep muted — tap to unmute</string>
+    <string name="cd_waveform">Live pulse waveform</string>
+    <string name="cd_zone_info">About heart-rate zones</string>
+    <string name="cd_hr_gauge">Heart-rate gauge</string>
+    <string name="cd_session_chart">Heart rate over the session</string>
+    <string name="cd_session_row">%1$d bpm, %2$s, %3$s</string>
+    <string name="cd_aqi_gauge">Air quality index %1$d, %2$s</string>
+    <string name="cd_hour">%1$s: %2$s, %3$s, AQI %4$s</string>
+</resources>

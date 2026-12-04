@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: 12_measure_save_sheet -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sheet_title"
+            android:textAppearance="@style/TextAppearance.PulseSense.Headline"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/txt_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/TextAppearance.PulseSense.Body"
+            tools:text="30 s · 28 samples" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <LinearLayout style="@style/PulseSense.StatTile">
+                <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_average" />
+                <TextView android:id="@+id/val_avg" style="@style/PulseSense.StatValue" tools:text="79" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/PulseSense.StatTile" android:layout_marginStart="8dp">
+                <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_min" />
+                <TextView android:id="@+id/val_min" style="@style/PulseSense.StatValue" tools:text="71" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/PulseSense.StatTile" android:layout_marginStart="8dp">
+                <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_max" />
+                <TextView android:id="@+id/val_max" style="@style/PulseSense.StatValue" tools:text="92" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/PulseSense.StatTile" android:layout_marginStart="8dp">
+                <TextView style="@style/PulseSense.StatLabel" android:text="@string/label_spo2" />
+                <TextView android:id="@+id/val_spo2" style="@style/PulseSense.StatValue" tools:text="97%" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/question_activity"
+            android:textAppearance="@style/TextAppearance.PulseSense.Title"
+            android:textSize="14sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chips_activity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/hint_note_optional"
+            app:counterEnabled="true"
+            app:counterMaxLength="200">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/input_note"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLength="200" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/txt_env"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:textAppearance="@style/TextAppearance.PulseSense.Label"
+            app:drawableStartCompat="@drawable/ic_air"
+            app:drawableTint="@color/zone_light"
+            tools:text="Saved with 24°C · 62% humidity · AQI 42 (Fair)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_discard"
+                style="@style/Widget.PulseSense.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/action_discard" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_save"
+                style="@style/Widget.PulseSense.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/action_save_session" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

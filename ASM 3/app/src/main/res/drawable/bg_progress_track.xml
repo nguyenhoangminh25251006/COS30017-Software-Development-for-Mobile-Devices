@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pill progress button from the reference: track + gradient fill clipped by level. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <solid android:color="@color/ps_card"/>
+            <stroke android:width="1dp" android:color="@color/ps_stroke"/>
+            <corners android:radius="33dp"/>
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape>
+                <gradient android:startColor="@color/ps_progress_start" android:endColor="@color/ps_progress_end"/>
+                <corners android:radius="33dp"/>
+            </shape>
+        </clip>
+    </item>
+</layer-list>

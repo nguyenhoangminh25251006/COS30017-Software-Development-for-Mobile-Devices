@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark-only theme: the reference design is a dark glass UI and OLED black saves battery during long measurements. -->
+    <style name="Theme.PulseSense" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ps_teal</item>
+        <item name="colorOnPrimary">@color/ps_on_teal</item>
+        <item name="colorPrimaryContainer">@color/ps_teal_deep</item>
+        <item name="colorOnPrimaryContainer">@color/ps_teal</item>
+        <item name="colorSecondary">@color/ps_teal_dark</item>
+        <item name="colorSurface">@color/ps_surface</item>
+        <item name="colorOnSurface">@color/ps_text</item>
+        <item name="colorOnSurfaceVariant">@color/ps_text_sub</item>
+        <item name="colorSurfaceContainer">@color/ps_card</item>
+        <item name="colorSurfaceContainerHigh">@color/ps_card2</item>
+        <item name="colorOutline">@color/ps_stroke</item>
+        <item name="colorError">@color/zone_peak</item>
+        <item name="android:colorBackground">@color/ps_bg</item>
+        <item name="android:windowBackground">@color/ps_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">#081011</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorControlNormal">@color/ps_text</item>
+        <item name="chipStyle">@style/Widget.PulseSense.Chip</item>
+        <item name="textInputStyle">@style/Widget.PulseSense.TextInput</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.PulseSense.BottomSheet</item>
+    </style>
+
+    <style name="Widget.PulseSense.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipMinHeight">40dp</item>
+    </style>
+
+    <style name="Widget.PulseSense.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/ps_surface</item>
+        <item name="boxStrokeColor">@color/ps_teal_dark</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
+
+    <style name="Widget.PulseSense.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.PulseSense.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">56dp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="strokeColor">@color/ps_stroke</item>
+        <item name="android:textColor">@color/ps_text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="ThemeOverlay.PulseSense.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.PulseSense.BottomSheet</item>
+    </style>
+
+    <style name="Widget.PulseSense.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/ps_surface</item>
+    </style>
+
+    <!-- Text appearances (Figma text styles) -->
+    <style name="TextAppearance.PulseSense.Display" parent="">
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textColor">@color/ps_text</item>
+    </style>
+    <style name="TextAppearance.PulseSense.Headline" parent="">
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/ps_text</item>
+    </style>
+    <style name="TextAppearance.PulseSense.Title" parent="">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/ps_text</item>
+    </style>
+    <style name="TextAppearance.PulseSense.Body" parent="">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/ps_text_sub</item>
+    </style>
+    <style name="TextAppearance.PulseSense.Label" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/ps_text_sub</item>
+    </style>
+    <style name="TextAppearance.PulseSense.Section" parent="">
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/ps_text_sub</item>
+    </style>
+    <style name="TextAppearance.PulseSense.Value" parent="">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/ps_text</item>
+    </style>
+
+    <!-- Reusable card container -->
+    <style name="PulseSense.Card" parent="">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="Widget.PulseSense.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/ps_teal_deep</item>
+    </style>
+
+    <style name="ShapeAppearance.PulseSense.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="PulseSense.Pill" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">@color/ps_text</item>
+    </style>
+
+    <style name="PulseSense.StatTile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_card_small</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">12dp</item>
+    </style>
+    <style name="PulseSense.StatLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.PulseSense.Label</item>
+    </style>
+    <style name="PulseSense.StatValue" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.PulseSense.Value</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <style name="PulseSense.EnvValue" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:gravity">start</item>
+        <item name="android:textColor">@color/ps_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="PulseSense.EnvLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.PulseSense.Label</item>
+    </style>
+
+    <style name="PulseSense.TileHeart" parent="">
+        <item name="android:layout_width">18dp</item>
+        <item name="android:layout_height">18dp</item>
+        <item name="android:src">@drawable/ic_heart</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="PulseSense.EnvCell" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="PulseSense.EnvIcon" parent="">
+        <item name="android:layout_width">38dp</item>
+        <item name="android:layout_height">38dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">@drawable/bg_icon_circle</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="PulseSense.EnvText" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+    <style name="PulseSense.EnvBig" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ps_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="PulseSense.EnvSmall" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ps_text_sub</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="PulseSense.PollutantCard" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_card_small</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">14dp</item>
+    </style>
+    <style name="PulseSense.PollutantName" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ps_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="PulseSense.SectionHeader" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.PulseSense.Section</item>
+    </style>
+</resources>

@@ -1,0 +1,101 @@
+package com.example.pulsesense.ui.widget
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.max
+
+/**
+ * Biểu đồ cột BPM các phiên gần đây (thẻ "Recent sessions" trên Home).
+ * Chạm vào cột → hiện tooltip "93 bpm" như ảnh tham khảo; màu cột theo vùng nhịp.
+ */
+class BarChartView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null,
+) : View(context, attrs) {
+
+    private val d = resources.displayMetrics.density
+    private var values: List<Int> = emptyList()
+    private var selected = -1
+    var minValue = 50
+    var maxValue = 130
+
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val selectedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFBEF264.toInt() }
+    private val tipBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1B2E30.toInt() }
+    private val tipText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFF3F6F6.toInt(); textSize = 11 * d; textAlign = Paint.Align.CENTER
+    }
+    private val emptyText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFF5A6D70.toInt(); textSize = 13 * d; textAlign = Paint.Align.CENTER
+    }
+    private val rect = RectF()
+
+    fun setValues(newValues: List<Int>) {
+        values = newValues
+        selected = newValues.indices.maxByOrNull { newValues[it] } ?: -1
+        maxValue = max(130, (newValues.maxOrNull() ?: 0) + 10)
+        contentDescription = if (newValues.isEmpty()) "No sessions yet"
+        else "Recent sessions: ${newValues.joinToString()} bpm"
+        invalidate()
+    }
+
+    private fun colorsFor(v: Int): IntArray = when {
+        v < 75 -> intArrayOf(0xFFA3E635.toInt(), 0xFF3F6212.toInt())
+        v < 90 -> intArrayOf(0xFFFDE047.toInt(), 0xFF4D7C0F.toInt())
+        v < 100 -> intArrayOf(0xFFFB923C.toInt(), 0xFF65A30D.toInt())
+        else -> intArrayOf(0xFFF43F5E.toInt(), 0xFFCA8A04.toInt())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        if (values.isEmpty()) {
+            canvas.drawText("Measure to see your trend", width / 2f, height / 2f, emptyText)
+            return
+        }
+        val top = 34 * d
+        val chartH = height - top
+        val slot = width.toFloat() / values.size
+        val bw = slot * 0.56f
+        values.forEachIndexed { i, v ->
+            val h = ((v - minValue).toFloat() / (maxValue - minValue)).coerceIn(0.08f, 1f) * chartH
+            val left = i * slot + (slot - bw) / 2
+            rect.set(left, height - h, left + bw, height.toFloat())
+            val c = colorsFor(v)
+            barPaint.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, c[0], c[1], Shader.TileMode.CLAMP)
+            canvas.drawRoundRect(rect, bw / 2, bw / 2, if (i == selected) selectedPaint else barPaint)
+            if (i == selected) {
+                val cx = rect.centerX()
+                val tw = 62 * d
+                val tipRect = RectF(cx - tw / 2, rect.top - 32 * d, cx + tw / 2, rect.top - 8 * d)
+                tipRect.offset(
+                    when {
+                        tipRect.left < 0 -> -tipRect.left
+                        tipRect.right > width -> width - tipRect.right
+                        else -> 0f
+                    }, 0f,
+                )
+                canvas.drawRoundRect(tipRect, 12 * d, 12 * d, tipBg)
+                canvas.drawText("$v bpm", tipRect.centerX(), tipRect.centerY() + 4 * d, tipText)
+                canvas.drawCircle(cx, rect.top, 4 * d, tipText)
+            }
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (values.isEmpty()) return false
+        if (event.action == MotionEvent.ACTION_DOWN || event.action == MotionEvent.ACTION_MOVE) {
+            parent?.requestDisallowInterceptTouchEvent(true)
+            selected = (event.x / (width.toFloat() / values.size)).toInt().coerceIn(0, values.lastIndex)
+            invalidate()
+            return true
+        }
+        return super.onTouchEvent(event)
+    }
+}

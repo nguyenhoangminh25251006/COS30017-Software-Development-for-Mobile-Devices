@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The ESP32 serves plain HTTP/WS on the user's LAN (a microcontroller cannot hold a trusted TLS cert),
+  and its IP is user-configured, so it cannot be listed here: domain-config does not accept IP ranges.
+  Cleartext is therefore permitted globally, but every Internet API (Open-Meteo) is called over HTTPS
+  in AppContainer. Documented as a trade-off in the report.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true"/>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">open-meteo.com</domain>
+    </domain-config>
+</network-security-config>
