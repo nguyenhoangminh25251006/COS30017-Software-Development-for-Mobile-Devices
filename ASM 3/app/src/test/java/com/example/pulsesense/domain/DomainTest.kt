@@ -1,0 +1,130 @@
+package com.example.pulsesense.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class HeartZoneTest {
+    @Test fun `tanaka max heart rate`() {
+        assertEquals(193, HeartZone.maxHeartRate(21)) // 208 - 14.7 = 193.3
+        assertEquals(173, HeartZone.maxHeartRate(50))
+    }
+
+    @Test fun `age is clamped to a sane range`() {
+        assertEquals(HeartZone.maxHeartRate(10), HeartZone.maxHeartRate(-5))
+        assertEquals(HeartZone.maxHeartRate(100), HeartZone.maxHeartRate(400))
+    }
+
+    @Test fun `resting boundaries follow AHA 60-100`() {
+        assertEquals(HeartZone.LOW, HeartZone.classify(59, 21))
+        assertEquals(HeartZone.NORMAL, HeartZone.classify(60, 21))
+        assertEquals(HeartZone.NORMAL, HeartZone.classify(100, 21))
+        assertEquals(HeartZone.LIGHT, HeartZone.classify(101, 21))
+    }
+
+    @Test fun `exercise zones scale with age`() {
+        // max 193 at 21: 70% = 135, 80% = 154, 90% = 174
+        assertEquals(HeartZone.MODERATE, HeartZone.classify(140, 21))
+        assertEquals(HeartZone.HARD, HeartZone.classify(160, 21))
+        assertEquals(HeartZone.PEAK, HeartZone.classify(180, 21))
+        // same 140 bpm is HARD for a 60-year-old (max 166)
+        assertEquals(HeartZone.HARD, HeartZone.classify(140, 60))
+    }
+}
+
+class SessionStatsTest {
+    @Test fun `computes min avg max`() {
+        val s = SessionStats.of(listOf(70, 80, 90))
+        assertEquals(SessionStats(70, 80, 90, 3), s)
+    }
+
+    @Test fun `ignores non-physiological noise`() {
+        val s = SessionStats.of(listOf(0, 12, 75, 77, 255))
+        assertEquals(75, s.min)
+        assertEquals(77, s.max)
+        assertEquals(2, s.count)
+    }
+
+    @Test fun `empty input gives EMPTY`() {
+        assertEquals(SessionStats.EMPTY, SessionStats.of(emptyList()))
+        assertEquals(SessionStats.EMPTY, SessionStats.of(listOf(0, 0)))
+    }
+}
+
+class SessionValidatorTest {
+    private val now = 1_700_000_000_000L
+
+    @Test fun `valid form`() {
+        val r = SessionValidator.validate("78", "97", "ok", now - 1000, now)
+        assertTrue(r.isValid)
+    }
+
+    @Test fun `bpm required numeric and in range`() {
+        assertEquals("Heart rate is required", SessionValidator.validate("", "", "", now, now).bpmError)
+        assertEquals("Numbers only", SessionValidator.validate("7a", "", "", now, now).bpmError)
+        assertEquals("Enter a value between 30 and 220 bpm", SessionValidator.validate("300", "", "", now, now).bpmError)
+        assertEquals("Enter a value between 30 and 220 bpm", SessionValidator.validate("29", "", "", now, now).bpmError)
+        assertNull(SessionValidator.validate("30", "", "", now, now).bpmError)
+        assertNull(SessionValidator.validate(" 220 ", "", "", now, now).bpmError)
+    }
+
+    @Test fun `spo2 optional but bounded`() {
+        assertNull(SessionValidator.validate("70", "", "", now, now).spo2Error)
+        assertFalse(SessionValidator.validate("70", "101", "", now, now).isValid)
+        assertFalse(SessionValidator.validate("70", "6x", "", now, now).isValid)
+    }
+
+    @Test fun `note length and future timestamps rejected`() {
+        assertFalse(SessionValidator.validate("70", "", "x".repeat(201), now, now).isValid)
+        assertFalse(SessionValidator.validate("70", "", "", now + 5 * 60_000, now).isValid)
+        assertTrue(SessionValidator.validate("70", "", "", now + 30_000, now).isValid) // 1-minute tolerance
+    }
+}
+
+class AqiLevelTest {
+    @Test fun `european aqi bands`() {
+        assertEquals(AqiLevel.GOOD, AqiLevel.of(0))
+        assertEquals(AqiLevel.GOOD, AqiLevel.of(20))
+        assertEquals(AqiLevel.FAIR, AqiLevel.of(21))
+        assertEquals(AqiLevel.MODERATE, AqiLevel.of(60))
+        assertEquals(AqiLevel.POOR, AqiLevel.of(61))
+        assertEquals(AqiLevel.VERY_POOR, AqiLevel.of(100))
+        assertEquals(AqiLevel.EXTREMELY_POOR, AqiLevel.of(150))
+    }
+}
+
+class HealthAdvisorTest {
+    private fun advise(bpm: Int? = 75, aqi: Int? = 30, temp: Double? = 22.0, uv: Double? = 2.0, age: Int = 21) =
+        HealthAdvisor.advise(HealthAdvisor.Input(bpm, bpm?.let { HeartZone.classify(it, age) }, aqi, temp, uv))
+
+    @Test fun `poor air beats every other rule`() {
+        assertTrue(advise(bpm = 170, aqi = 85, temp = 40.0).startsWith("Air quality is very poor (AQI 85)"))
+        assertTrue(advise(aqi = 70).contains("Prefer indoor activity"))
+    }
+
+    @Test fun `heat warning`() = assertTrue(advise(temp = 36.0).contains("heat raises heart rate"))
+
+    @Test fun `high heart rate suggests rest`() = assertTrue(advise(bpm = 165).contains("Rest for a few minutes"))
+
+    @Test fun `low heart rate note`() = assertTrue(advise(bpm = 52).contains("below 60"))
+
+    @Test fun `cold and uv`() {
+        assertTrue(advise(temp = 2.0).contains("Cold air"))
+        assertTrue(advise(uv = 9.0).contains("UV is very high"))
+    }
+
+    @Test fun `good air encourages a walk`() = assertTrue(advise(aqi = 15).contains("good time for a light outdoor walk"))
+
+    @Test fun `no data falls back to habit tip`() =
+        assertTrue(advise(bpm = null, aqi = null, temp = null, uv = null).contains("same time each day"))
+}
+
+class ActivityTagTest {
+    @Test fun `unknown names fall back safely`() {
+        assertEquals(ActivityTag.RESTING, ActivityTag.fromName("DANCING"))
+        assertEquals(ActivityTag.EXERCISE, ActivityTag.fromName("EXERCISE"))
+        assertEquals(SessionSource.SENSOR, SessionSource.fromName(null))
+    }
+}
