@@ -6,6 +6,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
 import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.hasErrorText
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -41,6 +42,21 @@ class NavigationFlowTest {
             onView(withText(R.string.air_title)).check(matches(isDisplayed()))
             onView(withId(R.id.settingsFragment)).perform(click())
             onView(withId(R.id.btn_test)).check(matches(isDisplayed()))
+        }
+    }
+
+    /** Regression: shortcut từ Home sang tab khác từng làm nút Home ở bottom nav không quay về được. */
+    @Test fun homeShortcutsThenHomeTabReturnsHome() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.btn_open_history)).perform(scrollTo(), click())
+            onView(withId(R.id.input_search)).check(matches(isDisplayed()))
+            onView(withId(R.id.homeFragment)).perform(click())
+            onView(withText(R.string.home_title)).check(matches(isDisplayed()))
+
+            onView(withId(R.id.card_env)).perform(scrollTo(), click())
+            onView(withText(R.string.air_title)).check(matches(isDisplayed()))
+            onView(withId(R.id.homeFragment)).perform(click())
+            onView(withText(R.string.home_title)).check(matches(isDisplayed()))
         }
     }
 

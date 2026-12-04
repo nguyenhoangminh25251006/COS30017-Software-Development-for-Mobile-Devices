@@ -2,6 +2,7 @@ package com.example.pulsesense.ui.common
 
 import android.content.Context
 import androidx.annotation.ColorRes
+import androidx.annotation.IdRes
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModel
@@ -16,6 +17,7 @@ import com.example.pulsesense.R
 import com.example.pulsesense.domain.AqiLevel
 import com.example.pulsesense.domain.HeartZone
 import com.example.pulsesense.domain.UiText
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -29,6 +31,15 @@ inline fun <reified VM : ViewModel> appViewModelFactory(
     crossinline create: CreationExtras.(AppContainer) -> VM,
 ): ViewModelProvider.Factory = viewModelFactory {
     initializer { create((this[APPLICATION_KEY] as PulseSenseApp).container) }
+}
+
+/**
+ * Chuyển sang một tab cấp cao (Home/History/Air/Settings) giống hệt khi bấm bottom nav.
+ * Không dùng navigate(R.id.xxxFragment) trực tiếp: nó đẩy tab đó lên back stack của tab
+ * hiện tại, rồi khi bấm Home, NavigationUI khôi phục lại đúng stack đó → kẹt, không về Home được.
+ */
+fun Fragment.openTab(@IdRes destinationId: Int) {
+    requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav).selectedItemId = destinationId
 }
 
 /** Argument có kiểu cho các destination nhận `sessionId` (thay cho bundleOf không an toàn kiểu). */

@@ -13,7 +13,7 @@ Run on 2026-12-04, Pixel 9 AVD (Android 17 preview image, x86_64).
 | Suite | Tests | Result |
 |---|---|---|
 | JVM unit tests (`app/src/test`) | 61 | ✅ 61 passed |
-| Instrumented tests (`app/src/androidTest`) | 8 | ✅ 8 passed |
+| Instrumented tests (`app/src/androidTest`) | 9 | ✅ 9 passed |
 
 ## Strategy
 
@@ -49,7 +49,7 @@ The testing pyramid follows the architecture:
 | `HistoryGroupingTest` | 5 | day headers (Today/Yesterday/date), filter chips, search by note/tag/bpm, search matches the translated tag label, zone colour per row |
 | `AirTipTest` | 2 | suggests the cleanest upcoming hour only when it is better than now |
 
-## Instrumented tests (8)
+## Instrumented tests (9)
 
 | Class | Test | Covers |
 |---|---|---|
@@ -61,6 +61,7 @@ The testing pyramid follows the architecture:
 | `NavigationFlowTest` | `bottomNavReachesEveryTopLevelScreen` | bottom nav wiring to all 4 tabs |
 | | `addManualReadingValidatesThenAppearsInHistory` | form validation (300 bpm error, Save disabled), then Create → visible in History list |
 | | `measureScreenStartsWithDemoSensor` | FAB → Measure (demo) → back |
+| | `homeShortcutsThenHomeTabReturnsHome` | regression: Home shortcuts (Recent sessions →, weather card) open the tab, and the Home tab still returns Home |
 
 ## Manual test cases (real ESP32 + phone)
 
@@ -88,3 +89,4 @@ The testing pyramid follows the architecture:
 | Screenshot review (vi-VN locale) | "1 sessions": Vietnamese has only the `other` plural category, but the UI strings are English | explicit one/other strings |
 | `HistoryGroupingTest` | expectation wrong: manual entries default to the *Resting* tag | test corrected, behaviour documented |
 | Espresso run | `RootViewWithoutFocusException`: the emulator image (Android 17 preview) never removed its splash windows with host-GPU rendering. Not an app bug, since system Settings froze the same way | cold boot with `-gpu swiftshader_indirect`; all 8 instrumented tests then passed |
+| User report | After a Home shortcut (Recent sessions arrow, weather card, ESP32 chip) the Home tab no longer returned Home: plain `navigate(R.id.historyFragment)` pushed the tab onto Home's back stack, and NavigationUI restored that stack on reselect | `Fragment.openTab()` selects the bottom-nav item instead; Measure → Settings pops Measure first. Espresso regression test added |

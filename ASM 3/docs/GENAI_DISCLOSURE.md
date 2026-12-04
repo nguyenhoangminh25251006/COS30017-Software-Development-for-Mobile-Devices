@@ -18,7 +18,7 @@ Swinburne requires students to acknowledge any use of generative AI. Edit this p
 ## How the output was checked
 
 * Every feature was built and run on an emulator; screenshots are in `docs/screenshots/`.
-* 61 unit tests + 8 instrumented tests pass. Several AI-written expectations were wrong and were corrected after checking them against the spec, e.g. the AQI 85 band and the default tag of manual entries.
+* 61 unit tests + 9 instrumented tests pass. Several AI-written expectations were wrong and were corrected after checking them against the spec, e.g. the AQI 85 band and the default tag of manual entries.
 * Bugs found by reviewing the running app rather than trusting the generated code: clipped heart-rate text, locale plural bug, default purple button colour, a start-time bug in `LinkMeter`.
 * Health thresholds checked against primary sources:
   * Tanaka et al. 2001 (max HR = 208 − 0.7 × age);

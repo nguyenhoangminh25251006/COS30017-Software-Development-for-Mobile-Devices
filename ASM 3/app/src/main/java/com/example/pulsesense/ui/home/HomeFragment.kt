@@ -1,6 +1,7 @@
 package com.example.pulsesense.ui.home
 
 import com.example.pulsesense.ui.common.text
+import com.example.pulsesense.ui.common.openTab
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -46,8 +47,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.swipe.setProgressBackgroundColorSchemeResource(R.color.ps_card)
         binding.swipe.setOnRefreshListener { viewModel.refresh(force = true) }
         binding.btnRefreshEnv.setOnClickListener { viewModel.refresh(force = true) }
-        binding.btnOpenHistory.setOnClickListener { findNavController().navigate(R.id.historyFragment) }
-        binding.cardEnv.setOnClickListener { findNavController().navigate(R.id.airFragment) }
+        binding.btnOpenHistory.setOnClickListener { openTab(R.id.historyFragment) }
+        binding.cardEnv.setOnClickListener { openTab(R.id.airFragment) }
         binding.btnInfo.setOnClickListener { binding.txtZoneInfo.isVisible = !binding.txtZoneInfo.isVisible }
 
         viewModel.state.observe(viewLifecycleOwner, ::render)
@@ -127,7 +128,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.txtDevice.setText(text)
         binding.txtDevice.compoundDrawablesRelative[0]?.setTint(requireContext().color(color))
-        binding.txtDevice.setOnClickListener { findNavController().navigate(R.id.settingsFragment) }
+        binding.txtDevice.setOnClickListener { openTab(R.id.settingsFragment) }
     }
 
     override fun onDestroyView() {

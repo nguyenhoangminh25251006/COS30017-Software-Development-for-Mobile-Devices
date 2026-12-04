@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.pulsesense.R
 import com.example.pulsesense.databinding.FragmentMeasureBinding
 import com.example.pulsesense.ui.common.appViewModelFactory
+import com.example.pulsesense.ui.common.openTab
 import com.example.pulsesense.ui.common.sessionArgs
 import com.example.pulsesense.ui.common.container
 import com.example.pulsesense.ui.measure.MeasureViewModel.Phase
@@ -47,7 +48,11 @@ class MeasureFragment : Fragment(R.layout.fragment_measure) {
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
         binding.btnRetry.setOnClickListener { viewModel.retry() }
         binding.btnDemo.setOnClickListener { viewModel.useDemoSensor() }
-        binding.btnOpenSettings.setOnClickListener { findNavController().navigate(R.id.action_measure_to_settings) }
+        binding.btnOpenSettings.setOnClickListener {
+            // Đóng màn đo trước, rồi chuyển tab như bottom nav (tránh nhét Settings vào stack của tab khác).
+            findNavController().popBackStack()
+            openTab(R.id.settingsFragment)
+        }
         binding.btnMute.setOnClickListener {
             container.settingsRepository.update { it.copy(soundOn = !it.soundOn) }
             renderSound()
