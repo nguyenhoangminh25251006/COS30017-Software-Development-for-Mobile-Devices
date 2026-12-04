@@ -1,0 +1,33 @@
+# Development log
+
+Commit history: `git log -- "ASM 3"`. Each entry lists the decision, the reason for it, and any problems met along the way.
+
+| Stage | Commit | Decisions & notes |
+|---|---|---|
+| 1. Research & design | `194e41a` | Studied the reference "Heartbeat Tracker" shot. Defined the personas (student checking resting HR; runner checking air before a run). Lo-fi wireframes → design system (dark glass, heart-zone colour scale, 8 dp grid) → 11 hi-fi frames → user flow. Frames come from `design/generate_frames.py` as vector SVG so they can be imported into Figma and stay identical to the Android icons. |
+| 2. Firmware | `d0137fd` | ESP32 serves **both** HTTP and WebSocket, so the investigation can compare them without reflashing. WiFiManager captive portal instead of hard-coded credentials (security + marking). 25 Hz waveform is enough for a smooth PPG and keeps the JSON small. |
+| 3. Scaffold | `263aee8` | XML Views + ViewBinding (no Compose, as required). Room + KSP, Navigation, Retrofit, OkHttp, coroutines. minSdk 26 for adaptive icons and `java.time`. |
+| 4. Data layer | `799f906` | `SensorSource` interface with 3 implementations, so the ViewModel does not know which transport is used and the transport can be faked in tests. Open-Meteo chosen because it needs **no API key** (nothing secret in the APK) and has an air-quality endpoint. The environment is saved *with* each session so history stays accurate after the weather changes. |
+| 5. Widgets | `813be07` | Custom Canvas views instead of a chart library. They match the design exactly and add no extra dependency. `PulseRingView` uses a `SweepGradient` rotated by a `ValueAnimator`. |
+| 6. CRUD screens | `d31fa83` | History uses `ListAdapter` with header and row view types. Swipe-delete + Undo re-inserts the same row id (`REPLACE`). Edit validates live, but errors only show after the field is touched. |
+| 7. Home / Air / Settings | `23d343a` | `HealthAdvisor` rules are ordered by risk (poor air, then heat, then high HR, …). Air tab compares PM2.5/PM10/O₃/NO₂ against WHO 2021 guideline values. |
+| 8. Tests | `609fb09`, `6d01b07` | 54 unit + 8 instrumented tests at first. Two wrong expectations fixed (AQI 85 is "very poor"; manual entries are "Resting"). |
+| 9. Emulator issue | `cbdd200` | App seemed stuck on the splash screen. Per-thread CPU sampling (`top -H`) showed the main thread idle, and `uiautomator dump` showed the view tree fully inflated. The Android system Settings app froze the same way, which proved the emulator image was at fault: on this Android 17 preview image, host GPU rendering never removed starting windows. A cold boot with `-gpu swiftshader_indirect` fixed it. Also forced light system-bar icons with `SystemBarStyle.dark`. |
+| 10. Polish from screenshots | `3de30f3` | Clipped bpm text, locale plural bug ("1 sessions" on a Vietnamese-locale device), Material tonal button picking up the default purple, slider tick dots. |
+| 11. Investigation tooling | `94c8894` | `LinkMeter` measures update gaps (mean/p95/max), payload, empty polls and lost samples (from `seq` jumps). Its unit test caught a start-time bug. |
+| 12. Hardware bring-up | – | Installed arduino-cli, ESP32 core and libraries. Compiled and flashed to the DevKit on COM3. See README for the flashing steps. |
+
+## Time log (fill in from your own records)
+
+| Activity | Hours |
+|---|---|
+| Research, reference analysis, lo-fi | |
+| Design system + hi-fi frames + prototype flow | |
+| Firmware + wiring + signal tuning | |
+| Android data layer | |
+| UI + custom views | |
+| Testing | |
+| Debugging | |
+| Investigation runs + write-up | |
+| Report + video | |
+| **Total** | |
