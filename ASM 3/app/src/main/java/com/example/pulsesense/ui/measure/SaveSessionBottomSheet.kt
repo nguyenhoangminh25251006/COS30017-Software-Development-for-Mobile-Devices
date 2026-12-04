@@ -4,8 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
 import com.example.pulsesense.R
+import com.example.pulsesense.data.sensor.Transport
 import com.example.pulsesense.databinding.SheetSaveSessionBinding
 import com.example.pulsesense.domain.ActivityTag
 import com.example.pulsesense.domain.AqiLevel
@@ -53,6 +55,16 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
             val aqi = it.aqi?.let { a -> " · AQI $a (${AqiLevel.of(a).label})" } ?: ""
             getString(R.string.sheet_env, it.temperatureC.toInt(), it.humidity ?: 0, aqi)
         } ?: getString(R.string.sheet_env_missing)
+
+        // Số liệu đường truyền cho Investigation (ẩn với cảm biến demo – không có mạng thật)
+        val link = result.link
+        val transport = viewModel.state.value?.transport
+        binding.txtLink.isVisible = link != null && transport != Transport.DEMO
+        if (link != null && transport != null) {
+            binding.txtLink.text = getString(
+                R.string.sheet_link, transport.label, link.messages, link.payloadBytes / 1024f, link.p95GapMs, link.lossPercent,
+            )
+        }
 
         binding.btnSave.setOnClickListener {
             val checked = binding.chipsActivity.findViewById<Chip>(binding.chipsActivity.checkedChipId)

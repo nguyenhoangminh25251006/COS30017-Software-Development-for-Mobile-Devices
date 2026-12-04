@@ -1,5 +1,6 @@
 package com.example.pulsesense.ui.measure
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -14,6 +15,8 @@ import com.example.pulsesense.data.sensor.SensorSource
 import com.example.pulsesense.data.sensor.SensorUpdate
 import com.example.pulsesense.data.sensor.Transport
 import com.example.pulsesense.domain.ActivityTag
+import com.example.pulsesense.domain.LinkMeter
+import com.example.pulsesense.domain.LinkStats
 import com.example.pulsesense.domain.SessionSource
 import com.example.pulsesense.domain.SessionStats
 import com.example.pulsesense.ui.common.Event
@@ -54,7 +57,13 @@ class MeasureViewModel(
         val saving: Boolean = false,
     )
 
-    data class Result(val stats: SessionStats, val spo2: Int?, val samples: List<Int>, val durationSec: Int)
+    data class Result(
+        val stats: SessionStats,
+        val spo2: Int?,
+        val samples: List<Int>,
+        val durationSec: Int,
+        val link: LinkStats? = null,
+    )
 
     private val _state = MutableLiveData(UiState())
     val state: LiveData<UiState> = _state
@@ -73,6 +82,7 @@ class MeasureViewModel(
     private var lastSampleAt = 0L
     private var consecutiveErrors = 0
     private var transport = Transport.HTTP_POLLING
+    private val linkMeter = LinkMeter(clock)
 
     init {
         start()
@@ -84,6 +94,7 @@ class MeasureViewModel(
         fingerTimeMs = 0; lastFrameAt = 0; lastSampleAt = 0; consecutiveErrors = 0
         val source = sourceFactory()
         transport = source.transport
+        linkMeter.reset()
         _state.value = UiState(Phase.CONNECTING, transport = transport, address = settingsRepository.current.deviceAddress)
 
         // Lấy thời tiết song song để kịp đính kèm vào phiên đo khi lưu.
@@ -109,6 +120,7 @@ class MeasureViewModel(
 
     private fun onFrame(frame: SensorFrame) {
         consecutiveErrors = 0
+        linkMeter.onMessage(frame.payloadBytes, frame.seq, frame.wave.size)
         val now = clock()
         if (frame.finger && lastFrameAt != 0L) {
             // giới hạn 1 s để một gói trễ không làm nhảy cóc tiến độ
@@ -134,6 +146,7 @@ class MeasureViewModel(
 
     private fun onError(message: String) {
         consecutiveErrors++
+        linkMeter.onError()
         // WebSocket lỗi là kết nối đã đóng; HTTP cho phép vài lần trượt (Wi-Fi chập chờn)
         if (transport == Transport.WEBSOCKET || consecutiveErrors >= MAX_ERRORS) {
             job?.cancel()
@@ -144,7 +157,10 @@ class MeasureViewModel(
     private fun complete() {
         job?.cancel()
         val spo2 = if (spo2Samples.isEmpty()) null else spo2Samples.average().toInt()
-        val result = Result(SessionStats.of(bpmSamples), spo2, bpmSamples.toList(), (DURATION_MS / 1000).toInt())
+        val link = linkMeter.snapshot()
+        // Tag "PulseLink": lọc bằng `adb logcat -s PulseLink` khi chạy thí nghiệm
+        Log.i("PulseLink", link.toLogLine(transport.name))
+        val result = Result(SessionStats.of(bpmSamples), spo2, bpmSamples.toList(), (DURATION_MS / 1000).toInt(), link)
         _state.value = _state.value!!.copy(phase = Phase.COMPLETED, progress = 1f, result = result)
     }
 

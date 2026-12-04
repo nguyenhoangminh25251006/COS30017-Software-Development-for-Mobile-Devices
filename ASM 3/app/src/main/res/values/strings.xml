@@ -70,6 +70,7 @@
     <string name="hint_search">Search notes or tags</string>
     <!-- Not <plurals>: UI is English-only, but plural rules follow the device locale
          (e.g. Vietnamese has only "other", which produced "1 sessions"). -->
+    <string name="sheet_link">%1$s · %2$d msgs · %3$.1f KB · p95 gap %4$d ms · %5$.1f%% lost</string>
     <string name="history_summary_one">%1$d session · avg %2$d bpm</string>
     <string name="history_summary_other">%1$d sessions · avg %2$d bpm</string>
     <string name="empty_history_title">Nothing here yet</string>

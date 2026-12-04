@@ -128,3 +128,41 @@ class ActivityTagTest {
         assertEquals(SessionSource.SENSOR, SessionSource.fromName(null))
     }
 }
+
+class LinkMeterTest {
+    private var now = 0L
+    private val meter = LinkMeter { now }.also { it.reset() }
+
+    @Test fun `gaps payload and empty polls are measured`() {
+        // 4 poll: 250 ms mỗi lần, lần thứ 3 không có mẫu mới
+        listOf(5 to 5L, 5 to 10L, 0 to 10L, 6 to 16L).forEach { (n, seq) ->
+            now += 250
+            meter.onMessage(payloadBytes = 100, seq = seq, waveSize = n)
+        }
+        meter.onError()
+        val s = meter.snapshot()
+        assertEquals(4, s.messages)
+        assertEquals(1, s.emptyMessages)
+        assertEquals(1, s.errors)
+        assertEquals(400L, s.payloadBytes)
+        assertEquals(250L, s.meanGapMs)
+        assertEquals(0L, s.lostSamples)
+        assertEquals(4.0, s.messagesPerSec, 0.01) // 4 msgs over 1000 ms
+    }
+
+    @Test fun `seq jump larger than received wave counts as lost samples`() {
+        now = 100; meter.onMessage(50, seq = 5, waveSize = 5)
+        now = 300; meter.onMessage(50, seq = 20, waveSize = 5) // firmware sinh 15 mẫu, nhận 5
+        val s = meter.snapshot()
+        assertEquals(10L, s.lostSamples)
+        assertEquals(50.0, s.lossPercent, 0.01)
+    }
+
+    @Test fun `p95 picks the slow tail not the mean`() {
+        repeat(39) { now += 200; meter.onMessage(10, 0, 5) } // 38 gap 200 ms + 1 gap 2 s
+        now += 2_000; meter.onMessage(10, 0, 5)
+        val s = meter.snapshot()
+        assertEquals(200L, s.p95GapMs)
+        assertEquals(2_000L, s.maxGapMs)
+    }
+}

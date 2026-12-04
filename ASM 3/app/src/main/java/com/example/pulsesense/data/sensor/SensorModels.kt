@@ -13,6 +13,8 @@ data class SensorFrame(
     val seq: Long,
     val wave: List<Int>,
     val receivedAt: Long,
+    /** Kích thước JSON nhận được – dùng cho LinkMeter (so sánh băng thông HTTP vs WS). */
+    val payloadBytes: Int = 0,
 )
 
 /** Thông tin thiết bị từ GET /api/info (dùng cho nút "Test connection"). */
@@ -66,6 +68,7 @@ object SensorFrameParser {
                 seq = it.seq ?: 0,
                 wave = it.wave.orEmpty(),
                 receivedAt = now,
+                payloadBytes = json.length,
             )
         }
     } catch (e: JsonSyntaxException) {

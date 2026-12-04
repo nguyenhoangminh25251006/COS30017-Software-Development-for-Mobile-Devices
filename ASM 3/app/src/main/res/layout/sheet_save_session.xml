@@ -100,6 +100,20 @@
             app:drawableTint="@color/zone_light"
             tools:text="Saved with 24°C · 62% humidity · AQI 42 (Fair)" />
 
+        <TextView
+            android:id="@+id/txt_link"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:textAppearance="@style/TextAppearance.PulseSense.Label"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_wifi"
+            app:drawableTint="@color/ps_teal"
+            tools:text="HTTP polling · 121 msgs · 37.5 KB · p95 gap 262 ms · 0.0% lost"
+            tools:visibility="visible" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
