@@ -7,6 +7,8 @@
         <item name="colorPrimaryContainer">@color/ps_teal_deep</item>
         <item name="colorOnPrimaryContainer">@color/ps_teal</item>
         <item name="colorSecondary">@color/ps_teal_dark</item>
+        <item name="colorSecondaryContainer">@color/ps_teal_deep</item>
+        <item name="colorOnSecondaryContainer">@color/ps_teal</item>
         <item name="colorSurface">@color/ps_surface</item>
         <item name="colorOnSurface">@color/ps_text</item>
         <item name="colorOnSurfaceVariant">@color/ps_text_sub</item>

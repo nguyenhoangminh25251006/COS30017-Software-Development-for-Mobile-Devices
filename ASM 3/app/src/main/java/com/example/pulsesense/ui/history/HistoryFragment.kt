@@ -57,7 +57,7 @@ class HistoryFragment : Fragment(R.layout.fragment_history) {
             binding.list.isVisible = !empty
         }
         viewModel.summary.observe(viewLifecycleOwner) { (count, avg) ->
-            binding.txtSummary.text = resources.getQuantityString(R.plurals.history_summary, count, count, avg)
+            binding.txtSummary.text = getString(if (count == 1) R.string.history_summary_one else R.string.history_summary_other, count, avg)
         }
         viewModel.undo.observe(viewLifecycleOwner) { event ->
             event.consume()?.let { session ->

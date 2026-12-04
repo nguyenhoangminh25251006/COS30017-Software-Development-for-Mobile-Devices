@@ -173,7 +173,8 @@
                 android:contentDescription="@string/label_age"
                 android:stepSize="1"
                 android:valueFrom="12"
-                android:valueTo="90" />
+                android:valueTo="90"
+                app:tickVisible="false" />
 
             <LinearLayout
                 android:layout_width="match_parent"

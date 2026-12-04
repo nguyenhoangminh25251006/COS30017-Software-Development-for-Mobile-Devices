@@ -74,8 +74,8 @@
                     android:layout_height="wrap_content"
                     android:textColor="@color/ps_text"
                     android:textSize="17sp"
+                    app:layout_constraintBaseline_toBaselineOf="@id/txt_latest_bpm"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
                     tools:text="Normal" />
 
                 <ImageView
@@ -97,7 +97,7 @@
                     android:layout_marginStart="28dp"
                     android:textColor="@color/ps_text"
                     android:textSize="34sp"
-                    app:layout_constraintBaseline_toBaselineOf="@id/txt_zone"
+                    app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toEndOf="@id/img_zone_check"
                     tools:text="78" />
 

@@ -68,10 +68,10 @@
 
     <!-- History -->
     <string name="hint_search">Search notes or tags</string>
-    <plurals name="history_summary">
-        <item quantity="one">%1$d session · avg %2$d bpm</item>
-        <item quantity="other">%1$d sessions · avg %2$d bpm</item>
-    </plurals>
+    <!-- Not <plurals>: UI is English-only, but plural rules follow the device locale
+         (e.g. Vietnamese has only "other", which produced "1 sessions"). -->
+    <string name="history_summary_one">%1$d session · avg %2$d bpm</string>
+    <string name="history_summary_other">%1$d sessions · avg %2$d bpm</string>
     <string name="empty_history_title">Nothing here yet</string>
     <string name="empty_history_body">Measure with the sensor or tap + to log\na reading from another device.</string>
     <string name="session_deleted">Session deleted</string>
