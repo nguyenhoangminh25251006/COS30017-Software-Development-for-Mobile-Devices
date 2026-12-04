@@ -184,14 +184,28 @@ void wsEvent(uint8_t num, WStype_t type, uint8_t *payload, size_t len) {
 }
 
 // ------------------------------------------------------------------ setup / loop
+/** In ra mọi địa chỉ I2C trả lời – MAX30102 phải là 0x57. Giúp chẩn đoán dây lỏng. */
+static void scanI2C() {
+  Serial.print("[i2c] scan:");
+  int n = 0;
+  for (uint8_t addr = 1; addr < 127; addr++) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) { Serial.printf(" 0x%02X", addr); n++; }
+  }
+  Serial.println(n ? "" : " no devices (check SDA/SCL/power)");
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_LED, OUTPUT);
   Serial.println("\nPulseSense firmware " FW_VERSION);
 
   Wire.begin(PIN_SDA, PIN_SCL);
-  if (!sensor.begin(Wire, I2C_SPEED_FAST)) {
-    Serial.println("[sensor] MAX30102 NOT FOUND – kiểm tra dây SDA=21, SCL=22, VIN=3V3");
+  scanI2C();
+  // Một số module rẻ có điện trở kéo lên yếu → 400 kHz lỗi, thử lại 100 kHz.
+  bool found = sensor.begin(Wire, I2C_SPEED_FAST) || sensor.begin(Wire, I2C_SPEED_STANDARD);
+  if (!found) {
+    Serial.println("[sensor] MAX30102 NOT FOUND - check wiring SDA=21, SCL=22, VIN=3V3, GND");
   } else {
     // ledBrightness, sampleAverage, ledMode(2=Red+IR), sampleRate, pulseWidth, adcRange
     sensor.setup(0x1F, 4, 2, 400, 411, 4096);  // 400/4 = 100 Hz hiệu dụng

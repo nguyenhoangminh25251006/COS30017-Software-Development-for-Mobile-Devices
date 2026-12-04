@@ -15,7 +15,7 @@ Commit history: `git log -- "ASM 3"`. Each entry lists the decision, the reason 
 | 9. Emulator issue | `cbdd200` | App seemed stuck on the splash screen. Per-thread CPU sampling (`top -H`) showed the main thread idle, and `uiautomator dump` showed the view tree fully inflated. The Android system Settings app froze the same way, which proved the emulator image was at fault: on this Android 17 preview image, host GPU rendering never removed starting windows. A cold boot with `-gpu swiftshader_indirect` fixed it. Also forced light system-bar icons with `SystemBarStyle.dark`. |
 | 10. Polish from screenshots | `3de30f3` | Clipped bpm text, locale plural bug ("1 sessions" on a Vietnamese-locale device), Material tonal button picking up the default purple, slider tick dots. |
 | 11. Investigation tooling | `94c8894` | `LinkMeter` measures update gaps (mean/p95/max), payload, empty polls and lost samples (from `seq` jumps). Its unit test caught a start-time bug. |
-| 12. Hardware bring-up | – | Installed arduino-cli, ESP32 core and libraries. Compiled and flashed to the DevKit on COM3. See README for the flashing steps. |
+| 12. Hardware bring-up | (this commit) | Installed arduino-cli, ESP32 core 4.0.0 and the 4 libraries. Firmware compiled (1.16 MB, 88% of flash), flashed to the DevKit on COM3, boots, and the `PulseSense-Setup` captive portal works. First boot: `MAX30102 NOT FOUND`. Added an I²C bus scan plus a 100 kHz fallback; the scan found **no devices**, which points to wiring or power (e.g. unsoldered module headers), not code. |
 
 ## Time log (fill in from your own records)
 
