@@ -1,7 +1,8 @@
 # PulseSense – Quy trình thiết kế trên Figma (Assignment 3)
 
 **File Figma:** https://www.figma.com/design/fcZC29SOjkUcA5dB3M6Y5p
-(3 trang: Cover & Lo-fi · Design system · Hi-fi screens & User flow)
+(3 trang: Cover & Lo-fi · Design system · Hi-fi, User flow & XML layouts).
+Phần "Android XML layouts" có **một frame cho mỗi file** trong `app/src/main/res/layout` (13 file: activity, 7 fragment/bottom sheet, 4 item RecyclerView/chip), đặt tên đúng theo tên file XML và chụp từ app chạy thật, để đối chiếu mockup hi-fi với bản cài đặt.
 
 Thiết kế đi theo 4 bước, mỗi bước có frame riêng trong `figma_frames/`.
 Tất cả là **SVG vector thuần**: kéo-thả vào Figma, mỗi `<g id="...">` trở thành
