@@ -416,7 +416,7 @@ def design_system():
     # type
     b += t(60, 560, "Typography (Inter / Roboto fallback)", 20, 700)
     ty = [("Display / 72 Light", 72, 300, "78"), ("Headline / 28 SemiBold", 28, 600, "Heart Rate"),
-          ("Title / 18 SemiBold", 18, 600, "Environment · Hawthorn"), ("Body / 15 Regular", 15, 400, "Keep your finger on the sensor"),
+          ("Title / 18 SemiBold", 18, 600, "Environment · Hà Nội"), ("Body / 15 Regular", 15, 400, "Keep your finger on the sensor"),
           ("Label / 12 Medium", 12, 500, "MIN  ·  AVERAGE  ·  MAX")]
     yy = 640
     for label, size, wt, sample in ty:
@@ -462,7 +462,7 @@ def dashboard():
         b += t(x + 14, 446, lab, 12, 500, C["sub"]) + t(x + 14, 476, val, 26, 400) + t(x + 14 + 15 * len(val), 476, "bpm", 11, 400, C["sub"])
     # environment card
     b += card(20, 504, 372, 120, 24, "Card-Environment")
-    b += icon("pin", 36, 518, 16, C["teal"]) + t(56, 531, "Hawthorn · now", 13, 600) + icon("refresh", 362, 516, 18, C["sub"])
+    b += icon("pin", 36, 518, 16, C["teal"]) + t(56, 531, "Hà Nội · now", 13, 600) + icon("refresh", 362, 516, 18, C["sub"])
     for i, (ic, val, lab, col) in enumerate((("sun", "24°", "Clear", C["yellow"]), ("drop", "62%", "Humidity", C["blue"]), ("air", "42", "AQI · Fair", C["green"]))):
         x = 36 + i * 120
         b += rect(x, 546, 40, 40, 20, C["card2"]) + icon(ic, x + 9, 555, 22, col)
@@ -605,7 +605,7 @@ def detail():
         x = 20 + i * 128
         b += card(x, 386, 116, 78, 20, f"Tile-{lab}") + t(x + 14, 412, lab, 12, 500, C["sub"]) + t(x + 14, 446, val, 24, 500, col)
     b += card(20, 478, 372, 128, 24, "Card-EnvSnapshot")
-    b += t(40, 506, "Environment at measurement", 14, 600) + t(40, 524, "Open-Meteo · Hawthorn", 11, 400, C["mute"])
+    b += t(40, 506, "Environment at measurement", 14, 600) + t(40, 524, "Open-Meteo · Hà Nội", 11, 400, C["mute"])
     for i, (ic, val, lab, col) in enumerate((("sun", "24°C", "Temp", C["yellow"]), ("drop", "62%", "Humidity", C["blue"]), ("air", "42", "AQI", C["green"]), ("wind", "8.1", "PM2.5", C["purple"]))):
         x = 40 + i * 88
         b += icon(ic, x, 540, 20, col) + t(x, 580, val, 17, 600) + t(x, 596, lab, 11, 400, C["sub"])
@@ -645,7 +645,7 @@ def edit_form():
 # ================================================================ 17 AIR
 def air():
     b = status_bar() + t(20, 96, "Air & Weather", 30, 700)
-    b += icon("pin", 20, 108, 16, C["teal"]) + t(40, 121, "Hawthorn, VIC · updated 5 min ago", 13, 400, C["sub"])
+    b += icon("pin", 20, 108, 16, C["teal"]) + t(40, 121, "Hà Nội · updated 5 min ago", 13, 400, C["sub"])
     b += card(20, 140, 372, 220, 28, "Card-AQI", glow=True)
     b += t(44, 178, "European AQI", 14, 500, C["sub"]) + t(368, 178, "Fair", 15, 700, C["green"], "end")
     b += gauge(206, 330, 118, 42, 0, 100, 16, "Gauge-AQI", ["#2DD4BF", "#84CC16", "#FACC15", "#FB923C", "#F43F5E", "#A21CAF"])
@@ -694,7 +694,7 @@ def settings():
     b += t(36, 520, "Estimated max HR", 13, 400, C["sub"]) + t(376, 520, "199 bpm (Tanaka)", 13, 600, C["text"], "end")
     b += t(36, 544, "Zones adapt to your age", 11, 400, C["mute"])
     b += t(20, 594, "LOCATION FOR WEATHER & AIR", 11, 600, C["sub"], ls=1.2)
-    b += card(20, 606, 372, 64, 20, "Card-City") + icon("pin", 36, 626, 22, C["teal"]) + t(68, 643, "Hawthorn, VIC", 15, 500) + icon("chevron", 356, 626, 22, C["mute"])
+    b += card(20, 606, 372, 64, 20, "Card-City") + icon("pin", 36, 626, 22, C["teal"]) + t(68, 643, "Hà Nội", 15, 500) + icon("chevron", 356, 626, 22, C["mute"])
     b += f'<g id="Btn-DeleteAll">' + rect(20, 690, 372, 56, 18, "#1F0A10", "#4C0519") + icon("delete", 40, 706, 22, C["red"]) + t(72, 723, "Delete all sessions", 15, 600, C["red"]) + "</g>"
     b += t(206, 776, "PulseSense 1.0 · Open-Meteo data (CC BY 4.0)", 11, 400, C["mute"], "middle")
     b += bottom_nav("Settings") + home_indicator()

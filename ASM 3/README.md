@@ -10,7 +10,7 @@ PulseSense is an Android app (Kotlin, XML Views, **no Jetpack Compose**). It rec
 
 | Requirement | Where |
 |---|---|
-| Design process (Figma) | [design/FIGMA_PROCESS.md](design/FIGMA_PROCESS.md), frames in `design/figma_frames/` (lo-fi → design system → hi-fi → user flow) |
+| Design process (Figma) | [Figma file](https://www.figma.com/design/fcZC29SOjkUcA5dB3M6Y5p), [design/FIGMA_PROCESS.md](design/FIGMA_PROCESS.md), frames in `design/figma_frames/` (lo-fi → design system → hi-fi → user flow) |
 | Multi-fragment app, Navigation component | `MainActivity` + 7 fragment destinations in `res/navigation/nav_graph.xml` (+ `SaveSessionBottomSheet` dialog fragment), bottom nav + centre Measure FAB |
 | CRUD | **C**reate: measure + save sheet, manual "Add reading". **R**ead: Home, History, Detail. **U**pdate: Edit screen. **D**elete: swipe with Undo, Detail delete dialog, "Delete all" |
 | Persistence: Room | `data/local/` (entity, DAO with `Flow` queries, TypeConverters, exported schema in `app/schemas/`) |
