@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets design/export_layouts.py dump the live view tree to rebuild every XML layout as layers in Figma. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="com.example.pulsesense.debug.LayoutExporter"
+            android:authorities="${applicationId}.layoutexporter"
+            android:exported="false" />
+    </application>
+</manifest>

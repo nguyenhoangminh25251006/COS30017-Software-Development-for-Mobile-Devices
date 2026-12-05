@@ -2,7 +2,16 @@
 
 **File Figma:** https://www.figma.com/design/fcZC29SOjkUcA5dB3M6Y5p
 (3 trang: Cover & Lo-fi · Design system · Hi-fi, User flow & XML layouts).
-Phần "Android XML layouts" có **một frame cho mỗi file** trong `app/src/main/res/layout` (13 file: activity, 7 fragment/bottom sheet, 4 item RecyclerView/chip), đặt tên đúng theo tên file XML và chụp từ app chạy thật, để đối chiếu mockup hi-fi với bản cài đặt.
+Phần "Android XML layouts" có **một frame cho mỗi file** trong `app/src/main/res/layout` (13 file: activity, 7 fragment/bottom sheet, 4 item RecyclerView/chip), đặt tên đúng theo tên file XML và **dựng lại theo từng lớp** từ app chạy thật, để đối chiếu mockup hi-fi với bản cài đặt.
+Mỗi View là một layer tên `android:id · Class`; chữ là text Roboto sửa được, icon là vector từ `ic_*.xml`, nền shape lấy từ `bg_*.xml`. Chỉ các view vẽ bằng Canvas (gauge, ring, waveform, chart), Slider/Switch và viền TextInputLayout là ảnh.
+
+> Xuất lại các layout theo lớp:
+> 1. Cài bản **debug** (chỉ bản debug có `app/src/debug/.../LayoutExporter.kt`, bản release không có).
+> 2. Mở màn hình cần xuất, rồi chạy `adb shell am broadcast -a com.example.pulsesense.EXPORT_LAYOUT -p com.example.pulsesense --es name fragment_home --es target fragment` (`target`: `fragment` | `dialog` | `activity` | `child:<parentId>:<index>` cho item RecyclerView).
+> 3. Kéo kết quả về: `adb exec-out run-as com.example.pulsesense tar c files/layout_export | tar x`.
+> 4. Chuyển sang SVG: `python design/export_layouts.py files/layout_export/*`, rồi kéo các file `.svg` vào Figma.
+>
+> Đặt mật độ màn hình mặc định (`adb shell wm density reset`) trước khi xuất, để frame rộng đúng 411 dp.
 Trang 1 có thêm frame **Vision, personas, user stories & use cases**. Trang 3 đã nối **prototype bấm được** (flow "PulseSense prototype", bắt đầu từ Home, 40 hotspot): mở trang 3 → ▶ Present.
 
 Thiết kế đi theo 4 bước, mỗi bước có frame riêng trong `figma_frames/`.
