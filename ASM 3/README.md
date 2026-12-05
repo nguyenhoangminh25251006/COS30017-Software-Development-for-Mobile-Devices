@@ -78,9 +78,9 @@ app/src/main/java/com/example/pulsesense/
   ui/                home, measure, history, detail, edit, air, settings, widget (custom views), common
 firmware/            ESP32 Arduino sketch
 design/              Figma frames generator + process write-up
-docs/                architecture, test plan, investigation, dev log, GenAI disclosure, screenshots
+docs/                architecture, test plan, investigation, dev log, screenshots
 ```
 
-More docs: [Architecture](docs/ARCHITECTURE.md) · [Test plan](docs/TEST_PLAN.md) · [Investigation](docs/INVESTIGATION.md) · [Development log](docs/DEV_LOG.md) · [GenAI disclosure](docs/GENAI_DISCLOSURE.md)
+More docs: [Architecture](docs/ARCHITECTURE.md) · [Test plan](docs/TEST_PLAN.md) · [Investigation](docs/INVESTIGATION.md) · [Development log](docs/DEV_LOG.md)
 
 Weather & air data come from [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). PulseSense is a student project and **not a medical device**.
