@@ -22,6 +22,8 @@ class BarChartView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val d = resources.displayMetrics.density
+    /** Chữ trên Canvas tính theo sp để tôn trọng cỡ chữ hệ thống (accessibility), khác với nét vẽ tính theo dp. */
+    private fun sp(v: Float) = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics)
     private var values: List<Int> = emptyList()
     private var selected = -1
     var minValue = 50
@@ -31,11 +33,11 @@ class BarChartView @JvmOverloads constructor(
     private val selectedPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFBEF264.toInt() }
     private val tipBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1B2E30.toInt() }
     private val tipText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFF3F6F6.toInt(); textSize = 11 * d; textAlign = Paint.Align.CENTER
+        color = 0xFFF3F6F6.toInt(); textSize = sp(12f); textAlign = Paint.Align.CENTER
     }
     private val emptyLabel = context.getString(R.string.chart_empty)
     private val emptyText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF5A6D70.toInt(); textSize = 13 * d; textAlign = Paint.Align.CENTER
+        color = 0xFF81959A.toInt(); textSize = sp(14f); textAlign = Paint.Align.CENTER
     }
     private val rect = RectF()
 
@@ -73,8 +75,11 @@ class BarChartView @JvmOverloads constructor(
             canvas.drawRoundRect(rect, bw / 2, bw / 2, if (i == selected) selectedPaint else barPaint)
             if (i == selected) {
                 val cx = rect.centerX()
-                val tw = 62 * d
-                val tipRect = RectF(cx - tw / 2, rect.top - 32 * d, cx + tw / 2, rect.top - 8 * d)
+                val label = "$v bpm"
+                // Bong bóng co giãn theo chữ (cỡ chữ hệ thống lớn không bị tràn).
+                val tw = tipText.measureText(label) + 20 * d
+                val th = tipText.fontSpacing + 8 * d
+                val tipRect = RectF(cx - tw / 2, rect.top - 8 * d - th, cx + tw / 2, rect.top - 8 * d)
                 tipRect.offset(
                     when {
                         tipRect.left < 0 -> -tipRect.left
@@ -83,7 +88,7 @@ class BarChartView @JvmOverloads constructor(
                     }, 0f,
                 )
                 canvas.drawRoundRect(tipRect, 12 * d, 12 * d, tipBg)
-                canvas.drawText("$v bpm", tipRect.centerX(), tipRect.centerY() + 4 * d, tipText)
+                canvas.drawText(label, tipRect.centerX(), tipRect.centerY() - (tipText.descent() + tipText.ascent()) / 2, tipText)
                 canvas.drawCircle(cx, rect.top, 4 * d, tipText)
             }
         }

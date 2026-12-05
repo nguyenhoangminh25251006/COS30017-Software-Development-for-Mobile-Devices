@@ -90,12 +90,12 @@
         <item name="android:textColor">@color/ps_text_sub</item>
     </style>
     <style name="TextAppearance.PulseSense.Label" parent="">
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/ps_text_sub</item>
     </style>
     <style name="TextAppearance.PulseSense.Section" parent="">
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:letterSpacing">0.1</item>
         <item name="android:textAllCaps">true</item>
@@ -127,7 +127,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/ps_text</item>
     </style>
@@ -207,8 +207,8 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/ps_text_sub</item>
-        <item name="android:textSize">11sp</item>
-        <item name="android:maxLines">1</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">2</item>
     </style>
 
     <style name="PulseSense.PollutantCard" parent="">

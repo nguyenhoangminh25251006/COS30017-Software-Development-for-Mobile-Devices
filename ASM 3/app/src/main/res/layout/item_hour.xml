@@ -16,7 +16,7 @@
         android:id="@+id/txt_hour"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="12sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         tools:text="Now" />
 
@@ -58,7 +58,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:textColor="@color/ps_text_sub"
-            android:textSize="11sp"
+            android:textSize="12sp"
             tools:text="42" />
     </LinearLayout>
 </LinearLayout>

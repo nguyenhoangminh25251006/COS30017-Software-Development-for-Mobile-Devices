@@ -14,7 +14,7 @@
     <color name="ps_on_teal">#04201D</color>
     <color name="ps_text">#F3F6F6</color>
     <color name="ps_text_sub">#93A6A8</color>
-    <color name="ps_text_mute">#5A6D70</color>
+    <color name="ps_text_mute">#81959A</color> <!-- ≥5:1 on bg/card (WCAG AA for small text) -->
     <color name="ps_progress_start">#1E5A57</color>
     <color name="ps_progress_end">#2B6F6A</color>
 
