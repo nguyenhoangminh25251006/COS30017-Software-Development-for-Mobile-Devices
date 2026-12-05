@@ -49,6 +49,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.btnRefreshEnv.setOnClickListener { viewModel.refresh(force = true) }
         binding.btnOpenHistory.setOnClickListener { openTab(R.id.historyFragment) }
         binding.cardEnv.setOnClickListener { openTab(R.id.airFragment) }
+        binding.txtZoneInfo.isVisible = savedInstanceState?.getBoolean(KEY_ZONE_INFO) == true
         binding.btnInfo.setOnClickListener { binding.txtZoneInfo.isVisible = !binding.txtZoneInfo.isVisible }
 
         viewModel.state.observe(viewLifecycleOwner, ::render)
@@ -131,8 +132,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.txtDevice.setOnClickListener { openTab(R.id.settingsFragment) }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        _binding?.let { outState.putBoolean(KEY_ZONE_INFO, it.txtZoneInfo.isVisible) }
+    }
+
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    companion object {
+        private const val KEY_ZONE_INFO = "zone_info_visible"
     }
 }

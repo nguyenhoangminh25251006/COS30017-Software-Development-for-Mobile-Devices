@@ -51,6 +51,19 @@ class WaveformView @JvmOverloads constructor(
         invalidate()
     }
 
+    /** Nạp lại toàn bộ lịch sử sóng (dùng khi khôi phục View sau khi xoay màn hình). */
+    fun setSamples(samples: List<Int>) {
+        count = 0
+        head = 0
+        lo = -1f
+        hi = 1f
+        if (samples.isEmpty()) {
+            invalidate()
+            return
+        }
+        addSamples(samples)
+    }
+
     fun clear() {
         count = 0
         head = 0

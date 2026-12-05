@@ -71,6 +71,9 @@ class MeasureViewModel(
     private val _waveSamples = MutableLiveData<List<Int>>()
     val waveSamples: LiveData<List<Int>> = _waveSamples
 
+    private val _waveHistory = ArrayDeque<Int>(WAVE_HISTORY_CAP)
+    val waveHistory: List<Int> get() = _waveHistory.toList()
+
     private val _saved = MutableLiveData<Event<Long>>()
     val saved: LiveData<Event<Long>> = _saved
 
@@ -91,6 +94,8 @@ class MeasureViewModel(
     fun start() {
         job?.cancel()
         bpmSamples.clear(); spo2Samples.clear()
+        _waveHistory.clear()
+        _waveSamples.value = emptyList()
         fingerTimeMs = 0; lastFrameAt = 0; lastSampleAt = 0; consecutiveErrors = 0
         val source = sourceFactory()
         transport = source.transport
@@ -134,7 +139,13 @@ class MeasureViewModel(
             if (frame.spo2 in 70..100) spo2Samples += frame.spo2
             lastSampleAt = now
         }
-        if (frame.wave.isNotEmpty()) _waveSamples.value = frame.wave
+        if (frame.wave.isNotEmpty()) {
+            for (sample in frame.wave) {
+                if (_waveHistory.size == WAVE_HISTORY_CAP) _waveHistory.removeFirst()
+                _waveHistory.addLast(sample)
+            }
+            _waveSamples.value = frame.wave
+        }
 
         val progress = (fingerTimeMs.toFloat() / DURATION_MS).coerceIn(0f, 1f)
         _state.value = _state.value!!.copy(
@@ -200,5 +211,6 @@ class MeasureViewModel(
         const val DURATION_MS = 30_000L
         const val SAMPLE_INTERVAL_MS = 1_000L
         const val MAX_ERRORS = 3
+        const val WAVE_HISTORY_CAP = 125
     }
 }

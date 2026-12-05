@@ -12,6 +12,8 @@ import com.example.pulsesense.databinding.SheetSaveSessionBinding
 import com.example.pulsesense.domain.ActivityTag
 import com.example.pulsesense.domain.AqiLevel
 import com.example.pulsesense.ui.common.container
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.chip.Chip
 
@@ -41,12 +43,16 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
         binding.valMax.text = result.stats.max.toString()
         binding.valSpo2.text = result.spo2?.let { "$it%" } ?: "—"
 
+        val savedTag = savedInstanceState?.getString(KEY_TAG)
+            ?.let { name -> ActivityTag.entries.firstOrNull { it.name == name } }
+            ?: ActivityTag.RESTING
+
         ActivityTag.entries.forEach { tag ->
             val chip = layoutInflater.inflate(R.layout.item_choice_chip, binding.chipsActivity, false) as Chip
             chip.id = View.generateViewId()
             chip.setText(tag.labelRes)
             chip.tag = tag
-            chip.isChecked = tag == ActivityTag.RESTING
+            chip.isChecked = tag == savedTag
             binding.chipsActivity.addView(chip)
         }
 
@@ -77,6 +83,23 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Ở màn hình ngang (landscape), mở rộng toàn bộ sheet để không bị che nút Save/Discard.
+        (dialog as? BottomSheetDialog)?.behavior?.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val checked = _binding?.let { b ->
+            b.chipsActivity.findViewById<Chip>(b.chipsActivity.checkedChipId)?.tag as? ActivityTag
+        }
+        if (checked != null) outState.putString(KEY_TAG, checked.name)
+    }
+
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
@@ -84,5 +107,6 @@ class SaveSessionBottomSheet : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "save_session"
+        private const val KEY_TAG = "selected_tag"
     }
 }

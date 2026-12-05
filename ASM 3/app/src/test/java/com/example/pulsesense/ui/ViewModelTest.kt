@@ -148,6 +148,15 @@ class MeasureViewModelTest : MainDispatcherTest() {
         // progress reaches 100% but no valid samples → not completed, keeps measuring
         assertEquals(Phase.MEASURING, vm.state.value!!.phase)
     }
+
+    @Test fun `wave history retains bounded samples across rotation and clears on retry`() {
+        val source = FakeSensorSource()
+        val vm = vm(source)
+        source.feed(12) // 48 frames * 3 samples = 144 samples > WAVE_HISTORY_CAP (125)
+        assertEquals(MeasureViewModel.WAVE_HISTORY_CAP, vm.waveHistory.size)
+        vm.retry()
+        assertTrue(vm.waveHistory.isEmpty())
+    }
 }
 
 class EditSessionViewModelTest : MainDispatcherTest() {

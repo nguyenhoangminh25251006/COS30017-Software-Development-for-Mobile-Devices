@@ -51,10 +51,17 @@ class MainActivity : AppCompatActivity() {
             ViewCompat.requestApplyInsets(binding.navHost)
         }
 
-        // Edge-to-edge: đẩy nội dung xuống dưới status bar, nav bar tự xử lý inset đáy.
+        // Edge-to-edge: đẩy nội dung tránh status bar, display cutout và nav bar ở cả portrait lẫn landscape.
         ViewCompat.setOnApplyWindowInsetsListener(binding.navHost) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(top = bars.top, bottom = if (binding.bottomNav.isVisible) 0 else bars.bottom)
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.updatePadding(
+                left = bars.left,
+                top = bars.top,
+                right = bars.right,
+                bottom = if (binding.bottomNav.isVisible) 0 else bars.bottom,
+            )
             insets
         }
     }

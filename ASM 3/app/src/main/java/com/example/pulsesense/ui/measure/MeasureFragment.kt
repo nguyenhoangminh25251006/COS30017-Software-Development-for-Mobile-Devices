@@ -59,8 +59,19 @@ class MeasureFragment : Fragment(R.layout.fragment_measure) {
         }
         renderSound()
 
+        val history = viewModel.waveHistory
+        if (history.isNotEmpty()) binding.waveform.setSamples(history)
+        var pendingStickyWave = viewModel.waveSamples.value
+
         viewModel.state.observe(viewLifecycleOwner, ::render)
-        viewModel.waveSamples.observe(viewLifecycleOwner) { binding.waveform.addSamples(it) }
+        viewModel.waveSamples.observe(viewLifecycleOwner) { samples ->
+            if (samples === pendingStickyWave) {
+                pendingStickyWave = null
+                return@observe
+            }
+            pendingStickyWave = null
+            if (samples.isNotEmpty()) binding.waveform.addSamples(samples)
+        }
         viewModel.saved.observe(viewLifecycleOwner) { event ->
             event.consume()?.let { id ->
                 findNavController().navigate(R.id.action_measure_to_detail, sessionArgs(id))
@@ -88,6 +99,7 @@ class MeasureFragment : Fragment(R.layout.fragment_measure) {
     private fun render(s: MeasureViewModel.UiState) {
         val measuring = s.phase == Phase.MEASURING || s.phase == Phase.COMPLETED
         val offline = s.phase == Phase.OFFLINE
+        if (s.phase == Phase.CONNECTING) binding.waveform.clear()
         currentBpm = if (s.phase == Phase.MEASURING && s.finger) s.bpm else 0
 
         binding.ring.active = measuring && s.finger
